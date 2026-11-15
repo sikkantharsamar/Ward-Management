@@ -1,15 +1,25 @@
 const user = requireRole(["nurse", "admin", "doctor"]);
+
 let audioCtx = null;
 let ws = null;
 let currentWard = null;
 
+// ==========================================
+// 1. ALERT SOUND
+// ==========================================
 function beep() {
   if (!audioCtx) return;
+
   for (let i = 0; i < 3; i++) {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.frequency.value = 880; gain.gain.value = 0.2;
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.frequency.value = 880;
+    gain.gain.value = 0.2;
+
     osc.start(audioCtx.currentTime + i * 0.4);
     osc.stop(audioCtx.currentTime + i * 0.4 + 0.25);
   }
@@ -21,138 +31,373 @@ document.getElementById("sound-btn").addEventListener("click", () => {
   document.getElementById("sound-btn").style.display = "none";
 });
 
+// ==========================================
+// 2. CONNECTION STATUS
+// ==========================================
 function setConn(text, ok) {
   const el = document.getElementById("conn");
   el.textContent = text;
   el.style.background = ok ? "#2E8B57" : "#C0392B";
 }
 
+// ==========================================
+// 3. LIVE WEBSOCKET CONNECTION
+// ==========================================
 function connectSocket() {
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  ws = new WebSocket(proto + "://" + location.host + "/api/alerts/ws?token=" + getToken());
-  ws.onopen = () => setConn("live", true);
+
+  ws = new WebSocket(
+    proto + "://" + location.host + "/api/alerts/ws?token=" + getToken()
+  );
+
+  ws.onopen = () => {
+    setConn("live", true);
+  };
+
   ws.onmessage = (msg) => {
     const data = JSON.parse(msg.data);
-    if (data.event === "alert_created" || data.event === "alert_repeat") beep();
+
+    if (data.event === "alert_created" || data.event === "alert_repeat") {
+      beep();
+    }
+
     loadAlerts();
     loadBeds();
   };
-  ws.onclose = () => { setConn("disconnected - retrying", false); setTimeout(connectSocket, 3000); };
+
+  ws.onclose = () => {
+    setConn("disconnected - retrying", false);
+    setTimeout(connectSocket, 3000);
+  };
 }
 
+// ==========================================
+// 4. LOAD EMERGENCY ALERTS (WITH RED ALERT STYLING)
+// ==========================================
 async function loadAlerts() {
   try {
     const alerts = await api("/alerts?status=open");
     const box = document.getElementById("alerts");
     const alertCount = document.getElementById("stat-alerts");
-    if (alertCount) alertCount.textContent = alerts.length;
     const alertPanel = box.closest(".alert-panel");
+
+    if (alertCount) {
+      alertCount.textContent = alerts.length;
+    }
+
     if (!alerts.length) {
-      box.innerHTML = '<p class="muted">No active alerts. Continue routine safety checks.</p>';
-      if (alertPanel) alertPanel.classList.add("empty");
+      box.innerHTML = `
+        <div class="empty-state">
+          <strong>No active emergency alerts</strong>
+          <p class="muted">Continue routine patient safety checks.</p>
+        </div>
+      `;
+      if (alertPanel) {
+        alertPanel.classList.add("empty");
+        alertPanel.style.cssText = "margin-bottom: 24px; background: #ffffff !important; border: 1px solid #e2e8f0 !important;";
+      }
       return;
     }
-    if (alertPanel) alertPanel.classList.remove("empty");
+
+    if (alertPanel) {
+      alertPanel.classList.remove("empty");
+      // Apply the prominent soft red background and red border matching your screenshot
+      alertPanel.style.cssText = "margin-bottom: 24px; background: #fee2e2 !important; border: 1px solid #ef4444 !important; border-top: 4px solid #ef4444 !important;";
+    }
+
     box.innerHTML = alerts.map(a => `
-      <div class="alert-card ${a.status === "active" ? "flash" : "acknowledged"}">
-        <b>${esc(a.building_name)} / ${esc(a.ward_name)} / Bed ${esc(a.bed_number)}</b>
-        <span class="tag ${a.status === "active" ? "red" : "orange"}">${esc(a.status)}</span>
-        <span class="tag blue">${esc(a.source)}</span><br>
-        Patient: <b>${esc(a.patient_name || "unknown")}</b>
-        ${a.isolation_status ? '<span class="tag red">ISOLATION</span>' : ""}
-        ${a.allergies ? " | Allergies: " + esc(a.allergies) : ""}
-        ${a.medical_condition ? " | Condition: " + esc(a.medical_condition) : ""}
-        ${a.special_needs ? "<br>Special needs: " + esc(a.special_needs) : ""}
-        <br><span class="muted">Raised ${fmt(a.created_at)}</span><br>
-        <span class="row" style="margin-top:6px">
-          ${a.status === "active" ? `<button class="orange small" onclick="ack(${a.id})">Acknowledge</button>` : ""}
-          <button class="green small" onclick="resolveAlert(${a.id})">Resolve</button>
-        </span>
-      </div>`).join("");
-  } catch (e) { handleError(e); }
-}
+      <div class="alert-card ${a.status === "active" ? "flash" : "acknowledged"}" style="background: #ffffff !important; border: 1px solid #f87171 !important; border-radius: 8px; padding: 20px; box-sizing: border-box; margin-top: 12px;">
+        <div class="alert-main" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div class="alert-location" style="font-weight: 700; color: #991b1b;">
+            📍 ${esc(a.building_name)} / ${esc(a.ward_name)} / <strong>Bed ${esc(a.bed_number)}</strong>
+          </div>
+          <div class="alert-tags" style="display: flex; gap: 8px;">
+            <span class="tag ${a.status === "active" ? "red" : "orange"}" style="background: #ef4444; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">${esc(a.status)}</span>
+            <span class="tag blue" style="background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">${esc(a.source)}</span>
+            ${a.isolation_status ? '<span class="tag red" style="background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">ISOLATION</span>' : ""}
+          </div>
+        </div>
 
-async function ack(id) { try { await api("/alerts/" + id + "/acknowledge", "POST"); loadAlerts(); loadBeds(); } catch (e) { handleError(e); } }
-async function resolveAlert(id) {
-  const notes = prompt("Notes (optional):") || null;
-  try { await api("/alerts/" + id + "/resolve", "POST", { notes }); loadAlerts(); loadBeds(); } catch (e) { handleError(e); }
-}
+        <div class="alert-details-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px;">
+          <div class="alert-detail" style="background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+            <small style="display: block; font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 600; margin-bottom: 2px;">Patient Name</small>
+            <strong style="color: #1e293b; font-size: 13px;">${esc(a.patient_name || "Unknown")}</strong>
+          </div>
+          <div class="alert-detail" style="background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+            <small style="display: block; font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 600; margin-bottom: 2px;">Medical Condition</small>
+            <strong style="color: #1e293b; font-size: 13px;">${esc(a.medical_condition || "Not specified")}</strong>
+          </div>
+          <div class="alert-detail" style="background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+            <small style="display: block; font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 600; margin-bottom: 2px;">Allergies</small>
+            <strong style="color: #1e293b; font-size: 13px;">${esc(a.allergies || "None recorded")}</strong>
+          </div>
+          <div class="alert-detail" style="background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+            <small style="display: block; font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 600; margin-bottom: 2px;">Special Needs</small>
+            <strong style="color: #1e293b; font-size: 13px;">${esc(a.special_needs || "None recorded")}</strong>
+          </div>
+        </div>
 
+        <div class="alert-footer-row" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; paddingTop: 12px;">
+          <span class="alert-time" style="font-size: 12px; color: #64748b;">Alert raised: ${fmt(a.created_at)}</span>
+          <div class="alert-actions" style="display: flex; gap: 8px;">
+            ${a.status === "active" ? `<button class="orange small" onclick="ack(${a.id})" style="background: #f97316; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 600; cursor: pointer;">Acknowledge</button>` : ""}
+            <button class="green small" onclick="resolveAlert(${a.id})" style="background: #16a34a; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 600; cursor: pointer;">Resolve alert</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+  } catch (e) {
+    handleError(e);
+  }
+}
+// ==========================================
+// 5. LOAD WARDS & BEDS (EXACT COLOR STYLING)
+// ==========================================
 async function loadWards() {
-  const wards = await api("/wards");
-  const select = document.getElementById("ward-select");
-  select.innerHTML = wards.map(w => option(w.id, w.building_name + " - " + w.name)).join("");
-  if (wards.length) { currentWard = wards[0].id; }
-  select.onchange = () => { currentWard = select.value; loadBeds(); };
-  loadBeds();
+  try {
+    const wards = await api("/wards");
+    const select = document.getElementById("ward-select");
+
+    if (!wards.length) {
+      currentWard = null;
+      select.innerHTML = option("", "-- No wards available --");
+      select.disabled = true;
+      document.getElementById("beds").innerHTML = `<div class="empty-state">No wards available.</div>`;
+      return;
+    }
+
+    select.disabled = false;
+    const previousWard = currentWard;
+
+    select.innerHTML = wards.map(w =>
+      option(w.id, w.building_name + " - " + w.name)
+    ).join("");
+
+    currentWard = wards.some(w => String(w.id) === String(previousWard)) ? previousWard : wards[0].id;
+    select.value = String(currentWard);
+
+    select.onchange = () => {
+      currentWard = select.value;
+      loadBeds();
+    };
+
+    await loadBeds();
+  } catch (e) {
+    handleError(e);
+  }
 }
 
 async function loadBeds() {
   if (!currentWard) return;
+
   try {
     const beds = await api("/wards/" + currentWard + "/beds");
+
     const occupied = beds.filter(b => b.status === "occupied").length;
     const available = beds.filter(b => b.status === "available").length;
     const patients = beds.filter(b => b.patient_name).length;
-    const occupiedCount = document.getElementById("stat-occupied");
-    const availableCount = document.getElementById("stat-available");
-    const patientCount = document.getElementById("stat-patients");
-    if (occupiedCount) occupiedCount.textContent = occupied;
-    if (availableCount) availableCount.textContent = available;
-    if (patientCount) patientCount.textContent = patients;
-    document.getElementById("beds").innerHTML = beds.map(b => {
-      let cls = b.status;
-      if (b.alert_status === "active") cls = "alert-active";
-      else if (b.alert_status === "acknowledged") cls = "alert-acknowledged";
-      return `<div class="bed ${cls}"><b>${esc(b.bed_number)}</b><br>${esc(b.patient_name || b.status)}
-        ${b.isolation_status ? "<br>ISOLATION" : ""}
-        ${b.admission_id ? `<br><button class="small grey" onclick="discharge(${b.admission_id})">Discharge</button>` : ""}</div>`;
-    }).join("");
+
+    document.getElementById("stat-occupied").textContent = occupied;
+    document.getElementById("stat-available").textContent = available;
+    document.getElementById("stat-patients").textContent = patients;
+
+    const bedContainer = document.getElementById("beds");
+
+    if (!beds.length) {
+      bedContainer.innerHTML = `<div class="empty-state">No beds found in this ward.</div>`;
+    } else {
+      bedContainer.style.cssText = "display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 16px;";
+
+      bedContainer.innerHTML = beds.map(b => {
+        let label = b.status;
+        let bgColor = "#f0fdf4";       // Default Available (Green tint)
+        let borderColor = "#22c55e";   // Green border
+        let textColor = "#166534";     // Dark green text
+        let badgeColor = "#166534";
+
+        if (b.alert_status === "active") {
+          label = "Emergency";
+          bgColor = "#fee2e2";         // Soft Red/Pink tint
+          borderColor = "#ef4444";     // Red border
+          textColor = "#991b1b";       // Dark red text
+          badgeColor = "#991b1b";
+        } else if (b.alert_status === "acknowledged") {
+          label = "Acknowledged";
+          bgColor = "#ffedd5";         // Soft Orange tint
+          borderColor = "#f97316";     // Orange border
+          textColor = "#9a3412";       // Dark orange text
+          badgeColor = "#9a3412";
+        } else if (b.status === "occupied") {
+          label = "Occupied";
+          bgColor = "#eff6ff";         // Soft Blue tint
+          borderColor = "#3b82f6";     // Blue border
+          textColor = "#1e40af";       // Dark blue text
+          badgeColor = "#1e40af";
+        } else if (b.status === "available") {
+          label = "Available";
+          bgColor = "#f0fdf4";         // Soft Green tint
+          borderColor = "#22c55e";
+          textColor = "#166534";
+          badgeColor = "#166534";
+        }
+
+        return `
+          <div style="background: ${bgColor} !important; border: 1px solid ${borderColor} !important; border-radius: 8px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; min-height: 140px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-weight: 700; color: #1e293b; font-size: 14px;">Bed ${esc(b.bed_number)}</span>
+              <span style="font-size: 12px; font-weight: 600; color: ${badgeColor};">${esc(label)}</span>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <span style="font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 600; display: block; margin-bottom: 2px;">PATIENT</span>
+              <strong style="color: ${textColor}; font-size: 13px; font-weight: ${b.patient_name ? '600' : '400'};">${esc(b.patient_name || "No patient assigned")}</strong>
+            </div>
+            ${b.isolation_status ? `<span style="font-size: 11px; color: #dc2626; font-weight: 600; margin-bottom: 8px; display: block;">Isolation precautions</span>` : ""}
+            ${b.admission_id ? `<button onclick="discharge(${b.admission_id})" style="background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer; width: 100%; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">Discharge</button>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
     const free = beds.filter(b => b.status === "available");
-    document.getElementById("admit-bed").innerHTML = free.map(b => option(b.id, "Bed " + b.bed_number)).join("");
-  } catch (e) { handleError(e); }
+    const bedSelect = document.getElementById("admit-bed");
+
+    bedSelect.innerHTML = free.length
+      ? free.map(b => option(b.id, "Bed " + b.bed_number)).join("")
+      : option("", "-- No available beds --");
+
+  } catch (e) {
+    handleError(e);
+  }
 }
 
 async function discharge(admissionId) {
   if (!confirm("Discharge this patient?")) return;
-  try { await api("/admissions/" + admissionId + "/discharge", "POST"); toast("Discharged"); loadBeds(); } catch (e) { handleError(e); }
+  try {
+    await api("/admissions/" + admissionId + "/discharge", "POST");
+    toast("Discharged successfully");
+    loadBeds();
+  } catch (e) {
+    handleError(e);
+  }
 }
 
 document.getElementById("admit-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const d = formData(e.target);
-  const body = { patient_id: +d.patient_id, bed_id: +d.bed_id, doctor_id: d.doctor_id ? +d.doctor_id : null, diagnosis: d.diagnosis };
-  try { await api("/admissions", "POST", body); toast("Patient admitted"); loadBeds(); } catch (err) { handleError(err); }
+  const body = {
+    patient_id: +d.patient_id,
+    bed_id: +d.bed_id,
+    doctor_id: d.doctor_id ? +d.doctor_id : null,
+    diagnosis: d.diagnosis
+  };
+
+  try {
+    await api("/admissions", "POST", body);
+    toast("Patient admitted successfully");
+    loadBeds();
+    e.target.reset();
+  } catch (err) {
+    handleError(err);
+  }
 });
 
 async function loadLists() {
   try {
     const patients = await api("/patients");
-    document.getElementById("admit-patient").innerHTML = patients.map(p => option(p.id, p.full_name + " (" + p.patient_no + ")")).join("");
+    document.getElementById("admit-patient").innerHTML = patients.length
+      ? patients.map(p => option(p.id, p.full_name + " (" + p.patient_no + ")")).join("")
+      : option("", "-- No patients available --");
+
     const doctors = await api("/doctors");
-    document.getElementById("admit-doctor").innerHTML = option("", "-- none --") + doctors.map(d => option(d.id, d.full_name)).join("");
+    document.getElementById("admit-doctor").innerHTML =
+      option("", "-- Select doctor --") +
+      doctors.map(d => option(d.id, d.full_name)).join("");
+
     const low = await api("/inventory/low-stock");
     document.getElementById("low-stock").innerHTML = low.length
-      ? "<table>" + low.map(i => `<tr><td>${esc(i.name)}</td><td><span class="tag red">${i.quantity} left</span></td></tr>`).join("") + "</table>"
-      : '<p class="muted">Nothing is low.</p>';
-    loadPrescriptions();
-  } catch (e) { handleError(e); }
+      ? `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Medicine</th>
+                <th>Remaining stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${low.map(i => `
+                <tr>
+                  <td>${esc(i.name)}</td>
+                  <td><span class="tag red">${esc(i.quantity)} left</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `
+      : `<div class="empty-state">No low-stock medicines.</div>`;
+
+    await loadPrescriptions();
+  } catch (e) {
+    handleError(e);
+  }
 }
 
 async function loadPrescriptions() {
-  const rx = await api("/prescriptions?status=issued");
-  document.getElementById("rx-list").innerHTML = rx.length
-    ? "<table>" + rx.map(r => `<tr><td>${esc(r.patient_name)}<br><span class="muted">${esc(r.medicine_name)} ${esc(r.dosage || "")}</span></td>
-        <td><button class="small green" onclick="dispense(${r.id})">Dispense</button></td></tr>`).join("") + "</table>"
-    : '<p class="muted">No pending prescriptions.</p>';
+  try {
+    const rx = await api("/prescriptions?status=issued");
+    document.getElementById("rx-list").innerHTML = rx.length
+      ? `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient & Medication</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rx.map(r => `
+                <tr>
+                  <td>
+                    <strong>${esc(r.patient_name)}</strong><br>
+                    <span class="muted">${esc(r.medicine_name)} (${esc(r.dosage || "")})</span>
+                  </td>
+                  <td>
+                    <button class="small green" onclick="dispense(${r.id})">Dispense</button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `
+      : `<div class="empty-state">No pending prescriptions.</div>`;
+  } catch (e) {
+    handleError(e);
+  }
 }
 
 async function dispense(id) {
-  try { await api("/prescriptions/" + id + "/dispense", "POST", { quantity: 1 }); toast("Dispensed"); loadLists(); } catch (e) { handleError(e); }
+  try {
+    await api("/prescriptions/" + id + "/dispense", "POST", { quantity: 1 });
+    toast("Prescription dispensed");
+    loadLists();
+  } catch (e) {
+    handleError(e);
+  }
 }
 
 if (user) {
-  loadAlerts(); loadWards(); loadLists(); connectSocket();
-  // Safety net: poll every 10 s in case the live connection silently drops.
-  setInterval(() => { loadAlerts(); loadBeds(); }, 10000);
+  loadAlerts();
+  loadWards();
+  loadLists();
+  connectSocket();
+
+  setInterval(() => {
+    loadAlerts();
+    loadBeds();
+  }, 10000);
 }
+
