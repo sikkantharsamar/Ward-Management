@@ -1,55 +1,171 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin</title>
-  <link rel="stylesheet" href="css/style.css?v=clinical-1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard | Smart Ward Management</title>
+  <link rel="stylesheet" href="css/style.css?v=clinical-admin-v3">
 </head>
 <body>
+
+  <!-- Top Navigation Bar -->
   <div id="nav"></div>
-  <main>
-    <div class="card"><h2>Summary</h2><div id="summary" class="row"></div></div>
-    <div class="grid">
-      <div class="card">
-        <h2>Create user</h2>
+
+  <!-- Clinical Sidebar -->
+  <aside class="clinical-sidebar">
+    <p>Clinical Navigation</p>
+    <a href="admin.html" class="active">Admin dashboard</a>
+    <a href="#summary">Operations summary</a>
+    <a href="#users-section">Staff &amp; access</a>
+    <a href="#reports-section">Alert reports</a>
+    <a href="#wards-section">Infrastructure</a>
+  </aside>
+
+  <!-- Main Dashboard Content -->
+  <main style="margin-left: 260px; padding: 32px; box-sizing: border-box;">
+
+    <!-- Summary Metrics -->
+    <section class="card" id="summary-section" style="margin-bottom: 24px;">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Live overview</p>
+          <h2 style="margin-bottom:0;">Operations Summary</h2>
+        </div>
+      </div>
+      <div id="summary"></div>
+    </section>
+
+    <!-- 2-Column Grid: Create User + Infrastructure Setup -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin-bottom: 24px;">
+
+      <!-- Create User Card -->
+      <div class="card" style="margin-bottom: 0;">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Access control</p>
+            <h2 style="margin-bottom:0;">Create user</h2>
+          </div>
+        </div>
         <form id="user-form">
-          <label>Full name</label><input name="full_name" required>
-          <label>Email</label><input name="email" type="email" required>
-          <label>Password (min 8)</label><input name="password" type="password" minlength="8" required>
+          <label>Full name</label>
+          <input name="full_name" placeholder="Dr. Jane Perera" required>
+          <label>Email</label>
+          <input name="email" type="email" placeholder="jane@ward.local" required>
+          <label>Password (min 8)</label>
+          <input name="password" type="password" minlength="8" required>
           <label>Role</label>
-          <select name="role"><option value="doctor">Doctor</option><option value="nurse">Nurse</option><option value="admin">Admin</option><option value="patient">Patient</option></select>
-          <label>Specialization (doctors)</label><input name="specialization">
-          <label>Ward (nurses)</label><select name="ward_id" id="user-ward"></select>
-          <p><button type="submit" class="green">Create</button></p>
+          <select name="role">
+            <option value="doctor">Doctor</option>
+            <option value="nurse">Nurse</option>
+            <option value="admin">Admin</option>
+            <option value="patient">Patient</option>
+          </select>
+          <label>Specialization (doctors)</label>
+          <input name="specialization" placeholder="e.g. Infectious Diseases">
+          <label>Ward (nurses)</label>
+          <select name="ward_id" id="user-ward"></select>
+          <p><button type="submit" class="green">Create user</button></p>
         </form>
       </div>
-      <div class="card">
-        <h2>Building, ward and bed setup</h2>
-        <form id="building-form" class="row"><input name="name" placeholder="New building name" required><button type="submit">Add building</button></form>
-        <form id="ward-form">
-          <label>Add ward</label>
+
+      <!-- Building, Ward and Bed Setup -->
+      <div class="card" style="margin-bottom: 0;">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Infrastructure</p>
+            <h2 style="margin-bottom:0;">Building, ward &amp; bed setup</h2>
+          </div>
+        </div>
+
+        <form id="building-form" style="margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 20px;">
+          <label>New building name</label>
+          <input name="name" placeholder="e.g. Building A" required>
+          <p><button type="submit">Add building</button></p>
+        </form>
+
+        <form id="ward-form" style="margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 20px;">
+          <label>Building</label>
           <select name="building_id" id="ward-building" required></select>
-          <input name="name" placeholder="Ward name" required style="margin-top:6px">
-          <input name="ward_type" placeholder="Type (general, isolation, ICU)" style="margin-top:6px">
+          <label>Ward name</label>
+          <input name="name" placeholder="Ward name" required>
+          <label>Ward type</label>
+          <input name="ward_type" placeholder="general / isolation / ICU">
           <p><button type="submit">Add ward</button></p>
         </form>
+
         <form id="bed-form">
-          <label>Add bed (a device key is generated)</label>
+          <label>Ward (device key auto-generated)</label>
           <select name="ward_id" id="bed-ward" required></select>
-          <input name="bed_number" placeholder="Bed number, e.g. A7" required style="margin-top:6px">
+          <label>Bed number</label>
+          <input name="bed_number" placeholder="e.g. A7" required>
           <p><button type="submit">Add bed</button></p>
         </form>
       </div>
+
     </div>
-    <div class="card"><h2>Wards and beds (device keys are shown to admins only)</h2><div id="wards"></div></div>
-    <div class="card"><h2>Users</h2><div id="users"></div></div>
-    <div class="card">
-      <h2>Alert report (incident investigation)</h2>
-      <div class="row"><button id="csv-btn" class="green">Download CSV</button><span id="alert-stats" class="muted"></span></div>
-      <div id="alert-report" style="margin-top:10px"></div>
-    </div>
-    <div class="card"><h2>Audit log</h2><div id="audit"></div></div>
+
+    <!-- Wards & Beds Overview -->
+    <section class="card" id="wards-section" style="margin-bottom: 24px;">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Capacity overview</p>
+          <h2 style="margin-bottom:0;">Wards &amp; beds infrastructure</h2>
+        </div>
+      </div>
+      <p class="helper-text">Device keys and occupancy status (admin only).</p>
+      <div id="wards" style="margin-top: 16px; max-height: 450px; overflow-y: auto;">
+        <p class="muted">Loading wards...</p>
+      </div>
+    </section>
+
+    <!-- Users Management -->
+    <section class="card" id="users-section" style="margin-bottom: 24px;">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Staff management</p>
+          <h2 style="margin-bottom:0;">System users directory</h2>
+        </div>
+      </div>
+      <p class="helper-text">Manage system access — enable or disable accounts.</p>
+      <div id="users" style="margin-top: 16px; max-height: 450px; overflow-y: auto;">
+        <p class="muted">Loading users...</p>
+      </div>
+    </section>
+
+    <!-- Alert Reports -->
+    <section class="card" id="reports-section" style="margin-bottom: 24px;">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Incident analysis</p>
+          <h2 style="margin-bottom:0;">Alert report &amp; investigation</h2>
+        </div>
+        <button id="csv-btn" class="green small">Download CSV</button>
+      </div>
+      <p class="helper-text">Analyze emergency response times and export incident logs.</p>
+      <div style="margin-bottom: 14px;">
+        <span id="alert-stats" class="muted" style="font-weight: 600;"></span>
+      </div>
+      <div id="alert-report" style="max-height: 400px; overflow-y: auto;">
+        <p class="muted">Loading alert report...</p>
+      </div>
+    </section>
+
+    <!-- Audit Log -->
+    <section class="card" style="margin-bottom: 24px;">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Security</p>
+          <h2 style="margin-bottom:0;">System audit log</h2>
+        </div>
+      </div>
+      <p class="helper-text">Recent security and action tracking logs.</p>
+      <div id="audit" style="max-height: 450px; overflow-y: auto;">
+        <p class="muted">Loading audit log...</p>
+      </div>
+    </section>
+
   </main>
+
   <script src="js/common.js"></script>
   <script src="js/admin.js"></script>
 </body>
