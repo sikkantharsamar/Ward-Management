@@ -1,10 +1,67 @@
 const user = requireRole(["patient"]);
 
+const TAB_META = {
+  portal: {
+    title: "Welcome to your health dashboard.",
+    subtitle: "Manage your profile, hospital ward admission, and medical care."
+  },
+  appointments: {
+    title: "Appointments & Consultations",
+    subtitle: "Book a specialist doctor consultation and manage your appointments."
+  },
+  medications: {
+    title: "My Prescriptions",
+    subtitle: "View your active and dispensed medication records."
+  },
+  emergency: {
+    title: "Emergency Assistance",
+    subtitle: "Alert the nursing station immediately if you need urgent help."
+  }
+};
+
+function switchTab(tabName, event) {
+  if (event) event.preventDefault();
+
+  const validTab = TAB_META[tabName] ? tabName : "portal";
+
+  // Hide all views
+  document.querySelectorAll(".patient-view").forEach(view => {
+    view.style.display = "none";
+  });
+
+  // Remove active class from all sidebar links
+  document.querySelectorAll(".clinical-sidebar a").forEach(link => {
+    link.classList.remove("active");
+  });
+
+  // Show selected view & highlight active sidebar link
+  const activeView = document.getElementById("view-" + validTab);
+  const activeLink = document.getElementById("nav-" + validTab);
+  if (activeView) activeView.style.display = "block";
+  if (activeLink) activeLink.classList.add("active");
+
+  // Update header title/subtitle
+  const titleEl = document.getElementById("page-title");
+  const subtitleEl = document.getElementById("page-subtitle");
+  if (titleEl) titleEl.textContent = TAB_META[validTab].title;
+  if (subtitleEl) subtitleEl.textContent = TAB_META[validTab].subtitle;
+
+  // Keep hash synced without page jump
+  if (window.location.hash !== "#" + validTab) {
+    history.replaceState(null, "", "#" + validTab);
+  }
+}
+
+window.addEventListener("hashchange", () => {
+  const hashTab = window.location.hash.replace("#", "") || "portal";
+  switchTab(hashTab);
+});
+
 async function loadProfile() {
   try {
     const p = await api("/patients/me");
     const adm = p.current_admission;
-    
+
     document.getElementById("profile").innerHTML = `
       <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px;">
         <div><strong>${esc(p.full_name)}</strong> <span class="tag blue" style="margin-left: 6px;">${esc(p.patient_no)}</span></div>
@@ -14,28 +71,32 @@ async function loadProfile() {
       </div>
     `;
 
-    const card = document.getElementById("call-card");
+    const infoEl = document.getElementById("call-info");
+    const btnEl = document.getElementById("call-btn");
     if (adm) {
-      card.style.display = "block";
-      document.getElementById("call-info").textContent = "You are currently in " + adm.ward_name + ", bed " + adm.bed_number + ". Clicking alert notifies the nursing station instantly.";
+      infoEl.textContent = "You are currently in " + adm.ward_name + ", bed " + adm.bed_number + ". Clicking alert notifies the nursing station instantly.";
+      btnEl.disabled = false;
+    } else {
+      infoEl.textContent = "You are currently marked as Outpatient (not admitted to a ward bed). For urgent help, please contact hospital emergency staff directly.";
+      btnEl.disabled = true;
     }
   } catch (e) { handleError(e); }
 }
 
 document.getElementById("call-btn").addEventListener("click", async () => {
-  try { 
-    await api("/alerts/patient", "POST"); 
-    toast("Nurses have been alerted. Help is coming."); 
-  } catch (e) { 
-    handleError(e); 
+  try {
+    await api("/alerts/patient", "POST");
+    toast("Nurses have been alerted. Help is coming.");
+  } catch (e) {
+    handleError(e);
   }
 });
 
 async function loadDoctors() {
   try {
     const doctors = await api("/doctors");
-    document.getElementById("appt-doctor").innerHTML = 
-      '<option value="">-- Select doctor --</option>' + 
+    document.getElementById("appt-doctor").innerHTML =
+      '<option value="">-- Select doctor --</option>' +
       doctors.map(d => option(d.id, d.full_name + (d.specialization ? " (" + d.specialization + ")" : ""))).join("");
   } catch (e) { handleError(e); }
 }
@@ -44,13 +105,13 @@ document.getElementById("appt-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const d = formData(e.target);
   d.doctor_id = +d.doctor_id;
-  try { 
-    await api("/appointments", "POST", d); 
-    toast("Appointment booked successfully"); 
-    e.target.reset(); 
-    loadAppointments(); 
-  } catch (err) { 
-    handleError(err); 
+  try {
+    await api("/appointments", "POST", d);
+    toast("Appointment booked successfully");
+    e.target.reset();
+    loadAppointments();
+  } catch (err) {
+    handleError(err);
   }
 });
 
@@ -84,12 +145,12 @@ async function loadAppointments() {
 
 async function cancelAppt(id) {
   if (!confirm("Are you sure you want to cancel this appointment?")) return;
-  try { 
-    await api("/appointments/" + id + "/status", "PATCH", { status: "cancelled" }); 
+  try {
+    await api("/appointments/" + id + "/status", "PATCH", { status: "cancelled" });
     toast("Appointment cancelled");
-    loadAppointments(); 
-  } catch (e) { 
-    handleError(e); 
+    loadAppointments();
+  } catch (e) {
+    handleError(e);
   }
 }
 
@@ -120,9 +181,11 @@ async function loadPrescriptions() {
   } catch (e) { handleError(e); }
 }
 
-if (user) { 
-  loadProfile(); 
-  loadDoctors(); 
-  loadAppointments(); 
-  loadPrescriptions(); 
+if (user) {
+  const initialTab = window.location.hash.replace("#", "") || "portal";
+  switchTab(initialTab);
+  loadProfile();
+  loadDoctors();
+  loadAppointments();
+  loadPrescriptions();
 }

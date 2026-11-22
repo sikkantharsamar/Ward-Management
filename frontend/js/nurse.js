@@ -4,6 +4,74 @@ let audioCtx = null;
 let ws = null;
 let currentWard = null;
 
+const NURSE_TABS = {
+  alerts: {
+    eyebrow: "Nurse Operations • Emergency Alerts",
+    title: "Good shift, care team.",
+    subtitle: "Monitor emergency alerts and ward safety status in real-time."
+  },
+  beds: {
+    eyebrow: "Nurse Operations • Ward Beds",
+    title: "Ward Bed Map",
+    subtitle: "View bed availability, isolation status, and live patient assignments."
+  },
+  admissions: {
+    eyebrow: "Nurse Operations • Patient Admissions",
+    title: "Patient Admission",
+    subtitle: "Admit a patient to an available ward bed and assign a doctor."
+  },
+  medications: {
+    eyebrow: "Nurse Operations • Medications",
+    title: "Medications & Prescriptions",
+    subtitle: "Review low-stock medicines and dispense pending prescriptions."
+  }
+};
+
+function switchTab(tabName, event) {
+  if (event) event.preventDefault();
+
+  const validTab = NURSE_TABS[tabName] ? tabName : "alerts";
+
+  document.querySelectorAll(".nurse-view").forEach(view => {
+    view.style.display = "none";
+  });
+
+  document.querySelectorAll(".clinical-sidebar a").forEach(link => {
+    link.classList.remove("active");
+    link.style.color = "#475569";
+    link.style.background = "transparent";
+    link.style.fontWeight = "400";
+  });
+
+  const activeView = document.getElementById("view-" + validTab);
+  const activeLink = document.getElementById("nav-" + validTab);
+
+  if (activeView) activeView.style.display = "block";
+  if (activeLink) {
+    activeLink.classList.add("active");
+    activeLink.style.color = "#2563eb";
+    activeLink.style.background = "#eff6ff";
+    activeLink.style.fontWeight = "600";
+  }
+
+  const eyebrowEl = document.getElementById("page-eyebrow");
+  const titleEl = document.getElementById("page-title");
+  const subtitleEl = document.getElementById("page-subtitle");
+
+  if (eyebrowEl) eyebrowEl.textContent = NURSE_TABS[validTab].eyebrow;
+  if (titleEl) titleEl.textContent = NURSE_TABS[validTab].title;
+  if (subtitleEl) subtitleEl.textContent = NURSE_TABS[validTab].subtitle;
+
+  if (window.location.hash !== "#" + validTab) {
+    history.replaceState(null, "", "#" + validTab);
+  }
+}
+
+window.addEventListener("hashchange", () => {
+  const hashTab = window.location.hash.replace("#", "") || "alerts";
+  switchTab(hashTab);
+});
+
 // ==========================================
 // 1. ALERT SOUND
 // ==========================================
@@ -101,7 +169,6 @@ async function loadAlerts() {
 
     if (alertPanel) {
       alertPanel.classList.remove("empty");
-      // Apply the prominent soft red background and red border matching your screenshot
       alertPanel.style.cssText = "margin-bottom: 24px; background: #fee2e2 !important; border: 1px solid #ef4444 !important; border-top: 4px solid #ef4444 !important;";
     }
 
@@ -137,7 +204,7 @@ async function loadAlerts() {
           </div>
         </div>
 
-        <div class="alert-footer-row" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; paddingTop: 12px;">
+        <div class="alert-footer-row" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 12px;">
           <span class="alert-time" style="font-size: 12px; color: #64748b;">Alert raised: ${fmt(a.created_at)}</span>
           <div class="alert-actions" style="display: flex; gap: 8px;">
             ${a.status === "active" ? `<button class="orange small" onclick="ack(${a.id})" style="background: #f97316; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 600; cursor: pointer;">Acknowledge</button>` : ""}
@@ -151,6 +218,7 @@ async function loadAlerts() {
     handleError(e);
   }
 }
+
 // ==========================================
 // 5. LOAD WARDS & BEDS (EXACT COLOR STYLING)
 // ==========================================
@@ -211,32 +279,32 @@ async function loadBeds() {
 
       bedContainer.innerHTML = beds.map(b => {
         let label = b.status;
-        let bgColor = "#f0fdf4";       // Default Available (Green tint)
-        let borderColor = "#22c55e";   // Green border
-        let textColor = "#166534";     // Dark green text
+        let bgColor = "#f0fdf4";
+        let borderColor = "#22c55e";
+        let textColor = "#166534";
         let badgeColor = "#166534";
 
         if (b.alert_status === "active") {
           label = "Emergency";
-          bgColor = "#fee2e2";         // Soft Red/Pink tint
-          borderColor = "#ef4444";     // Red border
-          textColor = "#991b1b";       // Dark red text
+          bgColor = "#fee2e2";
+          borderColor = "#ef4444";
+          textColor = "#991b1b";
           badgeColor = "#991b1b";
         } else if (b.alert_status === "acknowledged") {
           label = "Acknowledged";
-          bgColor = "#ffedd5";         // Soft Orange tint
-          borderColor = "#f97316";     // Orange border
-          textColor = "#9a3412";       // Dark orange text
+          bgColor = "#ffedd5";
+          borderColor = "#f97316";
+          textColor = "#9a3412";
           badgeColor = "#9a3412";
         } else if (b.status === "occupied") {
           label = "Occupied";
-          bgColor = "#eff6ff";         // Soft Blue tint
-          borderColor = "#3b82f6";     // Blue border
-          textColor = "#1e40af";       // Dark blue text
+          bgColor = "#eff6ff";
+          borderColor = "#3b82f6";
+          textColor = "#1e40af";
           badgeColor = "#1e40af";
         } else if (b.status === "available") {
           label = "Available";
-          bgColor = "#f0fdf4";         // Soft Green tint
+          bgColor = "#f0fdf4";
           borderColor = "#22c55e";
           textColor = "#166534";
           badgeColor = "#166534";
@@ -390,6 +458,8 @@ async function dispense(id) {
 }
 
 if (user) {
+  const initialTab = window.location.hash.replace("#", "") || "alerts";
+  switchTab(initialTab);
   loadAlerts();
   loadWards();
   loadLists();
@@ -400,4 +470,3 @@ if (user) {
     loadBeds();
   }, 10000);
 }
-

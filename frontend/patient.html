@@ -16,10 +16,10 @@
   <!-- Clinical Sidebar (Fixed by your CSS file) -->
   <aside class="clinical-sidebar">
     <p class="eyebrow">Patient Operations</p>
-    <a href="patient.html" class="active">Patient Portal</a>
-    <a href="#appointments">Appointments</a>
-    <a href="#prescriptions">Medications</a>
-    <a href="#call-card">Emergency Help</a>
+    <a href="#portal" id="nav-portal" class="active" onclick="switchTab('portal', event)">Patient Portal</a>
+    <a href="#appointments" id="nav-appointments" onclick="switchTab('appointments', event)">Appointments</a>
+    <a href="#medications" id="nav-medications" onclick="switchTab('medications', event)">Medications</a>
+    <a href="#emergency" id="nav-emergency" onclick="switchTab('emergency', event)">Emergency Help</a>
   </aside>
 
   <!-- Main Dashboard Content constrained to prevent horizontal overflow -->
@@ -29,8 +29,8 @@
     <section class="dashboard-hero" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
       <div>
         <p class="eyebrow">Patient Portal</p>
-        <h1>Welcome to your health dashboard.</h1>
-        <p class="muted">Manage your profile, hospital ward admission, and medical appointments.</p>
+        <h1 id="page-title">Welcome to your health dashboard.</h1>
+        <p class="muted" id="page-subtitle">Manage your profile, hospital ward admission, and medical appointments.</p>
       </div>
 
       <div class="status-strip">
@@ -40,21 +40,8 @@
       </div>
     </section>
 
-    <!-- Emergency Call Widget -->
-    <div id="call-card" class="card alert-panel" style="display:none; border-top: 4px solid var(--red); margin-bottom: 24px;">
-      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-        <div>
-          <h2 style="color: var(--red); margin-bottom: 4px;">Need immediate assistance?</h2>
-          <p class="muted" id="call-info" style="margin: 0;"></p>
-        </div>
-        <button class="red" id="call-btn" style="min-height: 42px; font-weight: 700;">CALL NURSE</button>
-      </div>
-    </div>
-
-    <!-- Main Grid Section (2-Columns Layout matching Admin UI) -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 24px;">
-
-      <!-- My Profile Details Card -->
+    <!-- TAB 1: Patient Portal (Profile) -->
+    <div id="view-portal" class="patient-view">
       <div class="card" style="margin-bottom: 0;">
         <div class="section-heading">
           <div>
@@ -67,52 +54,61 @@
           <p class="muted">Loading profile...</p>
         </div>
       </div>
+    </div>
 
-      <!-- Book an Appointment Card -->
-      <div class="card" style="margin-bottom: 0;">
-        <div class="section-heading">
-          <div>
-            <h2>Book an Appointment</h2>
-            <p class="helper-text">Schedule a consultation with a specialist doctor.</p>
+    <!-- TAB 2: Appointments -->
+    <div id="view-appointments" class="patient-view" style="display: none;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 24px;">
+
+        <!-- Book an Appointment Card -->
+        <div class="card" style="margin-bottom: 0;">
+          <div class="section-heading">
+            <div>
+              <h2>Book an Appointment</h2>
+              <p class="helper-text">Schedule a consultation with a specialist doctor.</p>
+            </div>
+          </div>
+
+          <form id="appt-form">
+            <div class="form-group" style="margin-bottom: 14px;">
+              <label for="appt-doctor">Select Doctor</label>
+              <select name="doctor_id" id="appt-doctor" required>
+                <option value="">Loading doctors...</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 14px;">
+              <label>Date and Time</label>
+              <input name="scheduled_at" type="datetime-local" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 18px;">
+              <label>Reason for Visit</label>
+              <input name="reason" placeholder="Briefly describe your symptoms or reason">
+            </div>
+
+            <button type="submit" class="green" style="width: 100%;">Book Appointment</button>
+          </form>
+        </div>
+
+        <!-- My Appointments Card -->
+        <div class="card" id="appointments" style="margin-bottom: 0;">
+          <div class="section-heading">
+            <div>
+              <h2>My Appointments</h2>
+              <p class="helper-text">View upcoming and past consultations.</p>
+            </div>
+          </div>
+          <div id="appointments-list" class="table-wrap" style="margin-top: 16px;">
+            <p class="muted">Loading appointments...</p>
           </div>
         </div>
 
-        <form id="appt-form">
-          <div class="form-group" style="margin-bottom: 14px;">
-            <label for="appt-doctor">Select Doctor</label>
-            <select name="doctor_id" id="appt-doctor" required>
-              <option value="">Loading doctors...</option>
-            </select>
-          </div>
-
-          <div class="form-group" style="margin-bottom: 14px;">
-            <label>Date and Time</label>
-            <input name="scheduled_at" type="datetime-local" required>
-          </div>
-
-          <div class="form-group" style="margin-bottom: 18px;">
-            <label>Reason for Visit</label>
-            <input name="reason" placeholder="Briefly describe your symptoms or reason">
-          </div>
-
-          <button type="submit" class="green" style="width: 100%;">Book Appointment</button>
-        </form>
       </div>
+    </div>
 
-      <!-- My Appointments Card -->
-      <div class="card" id="appointments" style="margin-bottom: 0;">
-        <div class="section-heading">
-          <div>
-            <h2>My Appointments</h2>
-            <p class="helper-text">View upcoming and past consultations.</p>
-          </div>
-        </div>
-        <div id="appointments-list" class="table-wrap" style="margin-top: 16px;">
-          <p class="muted">Loading appointments...</p>
-        </div>
-      </div>
-
-      <!-- My Prescriptions Card -->
+    <!-- TAB 3: Medications -->
+    <div id="view-medications" class="patient-view" style="display: none;">
       <div class="card" id="prescriptions" style="margin-bottom: 0;">
         <div class="section-heading">
           <div>
@@ -124,7 +120,19 @@
           <p class="muted">Loading prescriptions...</p>
         </div>
       </div>
+    </div>
 
+    <!-- TAB 4: Emergency Help -->
+    <div id="view-emergency" class="patient-view" style="display: none;">
+      <div id="call-card" class="card alert-panel" style="border-top: 4px solid var(--red); margin-bottom: 24px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+          <div>
+            <h2 style="color: var(--red); margin-bottom: 4px;">Need immediate assistance?</h2>
+            <p class="muted" id="call-info" style="margin: 0;">Checking ward admission status...</p>
+          </div>
+          <button class="red" id="call-btn" style="min-height: 42px; font-weight: 700;">CALL NURSE</button>
+        </div>
+      </div>
     </div>
 
   </main>

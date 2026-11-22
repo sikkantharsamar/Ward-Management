@@ -18,12 +18,12 @@
 
     <!-- Clinical Sidebar -->
     <aside class="clinical-sidebar" style="width: 260px; min-width: 260px; background: #ffffff; border-right: 1px solid #e2e8f0; padding: 24px 16px; box-sizing: border-box; position: sticky; top: 0; height: calc(100vh - 60px); overflow-y: auto; z-index: 100;">
-      <p class="eyebrow" style="margin-top: 0; font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; letter-spacing: 0.05em;">Clinical Operations</p>
+      <p class="eyebrow" style="margin-top: 0; font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; letter-spacing: 0.05em;">Nurse Operations</p>
       <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">
-        <a href="nurse.html" class="active" style="padding: 10px 12px; border-radius: 6px; text-decoration: none; color: #2563eb; background: #eff6ff; font-weight: 600;">Nurse Station</a>
-        <a href="doctor.html" style="padding: 10px 12px; border-radius: 6px; text-decoration: none; color: #475569;">Doctor Dashboard</a>
-        <a href="patient.html" style="padding: 10px 12px; border-radius: 6px; text-decoration: none; color: #475569;">Patient Management</a>
-        <a href="inventory.html" style="padding: 10px 12px; border-radius: 6px; text-decoration: none; color: #475569;">Inventory</a>
+        <a href="#alerts" id="nav-alerts" class="active" onclick="switchTab('alerts', event)" style="padding: 10px 12px; border-radius: 6px; text-decoration: none; color: #2563eb; background: #eff6ff; font-weight: 600;">Emergency Alerts</a>
+        <a href="#beds" id="nav-beds" onclick="switchTab('beds', event)" style="padding: 10px 12px; border-radius: 6px; text-decoration: none; color: #475569;">Ward Beds</a>
+        <a href="#admissions" id="nav-admissions" onclick="switchTab('admissions', event)" style="padding: 10px 12px; border-radius: 6px; text-decoration: none; color: #475569;">Patient Admissions</a>
+        <a href="#medications" id="nav-medications" onclick="switchTab('medications', event)" style="padding: 10px 12px; border-radius: 6px; text-decoration: none; color: #475569;">Medications</a>
       </div>
     </aside>
 
@@ -33,9 +33,9 @@
       <!-- Dashboard Header -->
       <section class="dashboard-hero" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
         <div>
-          <p class="eyebrow">Clinical Operations</p>
-          <h1>Good shift, care team.</h1>
-          <p class="muted">Ward monitoring and patient safety overview</p>
+          <p class="eyebrow" id="page-eyebrow">Nurse Operations</p>
+          <h1 id="page-title">Good shift, care team.</h1>
+          <p class="muted" id="page-subtitle">Ward monitoring and patient safety overview</p>
         </div>
 
         <div class="status-strip">
@@ -45,143 +45,152 @@
         </div>
       </section>
 
-      <!-- Dashboard Statistics (Forced 4 columns in a row) -->
-      <!-- Dashboard Statistics (Forced 4-column row with emergency card tint) -->
-      <section class="metric-grid" style="display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 16px !important; margin-bottom: 24px !important;">
-        
-        <div class="card metric-card" style="margin-bottom: 0; background: #ffffff; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; flex-direction: column;">
-          <span class="metric-label" style="font-size: 13px; color: #64748b; font-weight: 600; margin-bottom: 4px;">Patients</span>
-          <strong class="metric-value" id="stat-patients" style="font-size: 24px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">0</strong>
-          <span class="metric-note" style="font-size: 12px; color: #64748b;">Current ward</span>
-        </div>
+      <!-- TAB 1: Emergency Alerts (Stats + Active Safety Alerts) -->
+      <div id="view-alerts" class="nurse-view">
+        <!-- Dashboard Statistics (Forced 4-column row with emergency card tint) -->
+        <section class="metric-grid" style="display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 16px !important; margin-bottom: 24px !important;">
 
-        <div class="card metric-card" style="margin-bottom: 0; background: #ffffff; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; flex-direction: column;">
-          <span class="metric-label" style="font-size: 13px; color: #64748b; font-weight: 600; margin-bottom: 4px;">Occupied beds</span>
-          <strong class="metric-value" id="stat-occupied" style="font-size: 24px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">0</strong>
-          <span class="metric-note" style="font-size: 12px; color: #64748b;">Currently occupied</span>
-        </div>
-
-        <div class="card metric-card" style="margin-bottom: 0; background: #ffffff; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; flex-direction: column;">
-          <span class="metric-label" style="font-size: 13px; color: #64748b; font-weight: 600; margin-bottom: 4px;">Available beds</span>
-          <strong class="metric-value" id="stat-available" style="font-size: 24px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">0</strong>
-          <span class="metric-note" style="font-size: 12px; color: #64748b;">Ready for admission</span>
-        </div>
-
-        <!-- Emergency Alerts Card with Red Accent Tint -->
-        <div class="card metric-card emergency" style="margin-bottom: 0; background: #fee2e2 !important; padding: 20px; border-radius: 8px; border: 1px solid #ef4444 !important; display: flex; flex-direction: column;">
-          <span class="metric-label" style="font-size: 13px; color: #991b1b; font-weight: 600; margin-bottom: 4px;">Emergency alerts</span>
-          <strong class="metric-value" id="stat-alerts" style="font-size: 24px; font-weight: 700; color: #991b1b; margin-bottom: 4px;">0</strong>
-          <span class="metric-note" style="font-size: 12px; color: #b91c1c; font-weight: 500;">Require attention</span>
-        </div>
-
-      </section>
-      <!-- Emergency Alerts -->
-      <section class="card alert-panel" style="margin-bottom: 24px;">
-        <div class="section-heading">
-          <div>
-            <h2>Active Safety Alerts</h2>
-            <p class="helper-text">Monitor and respond to patient emergencies in real-time.</p>
-          </div>
-          <button type="button" id="sound-btn" class="orange small">
-            Enable alert sound
-          </button>
-        </div>
-
-        <div id="alerts">
-          <p class="muted">Loading emergency alerts...</p>
-        </div>
-      </section>
-
-      <!-- Ward Bed Map -->
-      <section class="card" style="margin-bottom: 24px;">
-        <div class="section-heading">
-          <div>
-            <h2>Ward Bed Map</h2>
-            <p class="helper-text">View bed availability and live patient information.</p>
-          </div>
-          <select id="ward-select" aria-label="Select ward" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff;">
-            <option value="">Loading wards...</option>
-          </select>
-        </div>
-
-        <div id="beds" class="beds">
-          <p class="muted">Loading bed information...</p>
-        </div>
-      </section>
-
-      <!-- Patient Admission -->
-      <section class="card" style="margin-bottom: 24px;">
-        <div class="section-heading">
-          <div>
-            <h2>Patient Admission</h2>
-            <p class="helper-text">Admit a patient to an available ward bed.</p>
-          </div>
-        </div>
-
-        <form id="admit-form">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="admit-patient">Select patient</label>
-              <select id="admit-patient" name="patient_id" required>
-                <option value="">Loading patients...</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="admit-bed">Select available bed</label>
-              <select id="admit-bed" name="bed_id" required>
-                <option value="">Loading beds...</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="admit-doctor">Assign doctor</label>
-              <select id="admit-doctor" name="doctor_id">
-                <option value="">Select doctor</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="diagnosis">Diagnosis</label>
-              <input type="text" id="diagnosis" name="diagnosis" placeholder="Enter patient diagnosis">
-            </div>
+          <div class="card metric-card" style="margin-bottom: 0; background: #ffffff; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; flex-direction: column;">
+            <span class="metric-label" style="font-size: 13px; color: #64748b; font-weight: 600; margin-bottom: 4px;">Patients</span>
+            <strong class="metric-value" id="stat-patients" style="font-size: 24px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">0</strong>
+            <span class="metric-note" style="font-size: 12px; color: #64748b;">Current ward</span>
           </div>
 
-          <button type="submit" class="blue mt-4" style="margin-top: 16px;">
-            Admit Patient
-          </button>
-        </form>
-      </section>
+          <div class="card metric-card" style="margin-bottom: 0; background: #ffffff; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; flex-direction: column;">
+            <span class="metric-label" style="font-size: 13px; color: #64748b; font-weight: 600; margin-bottom: 4px;">Occupied beds</span>
+            <strong class="metric-value" id="stat-occupied" style="font-size: 24px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">0</strong>
+            <span class="metric-note" style="font-size: 12px; color: #64748b;">Currently occupied</span>
+          </div>
 
-      <!-- Medication Management (2-Column Grid matching screenshot) -->
-      <section class="operations-grid" style="display: grid !important; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)) !important; gap: 24px !important; margin-bottom: 24px !important;">
-        <!-- Low Stock Medicines -->
-        <div class="card" style="margin-bottom: 0;">
+          <div class="card metric-card" style="margin-bottom: 0; background: #ffffff; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; flex-direction: column;">
+            <span class="metric-label" style="font-size: 13px; color: #64748b; font-weight: 600; margin-bottom: 4px;">Available beds</span>
+            <strong class="metric-value" id="stat-available" style="font-size: 24px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">0</strong>
+            <span class="metric-note" style="font-size: 12px; color: #64748b;">Ready for admission</span>
+          </div>
+
+          <!-- Emergency Alerts Card with Red Accent Tint -->
+          <div class="card metric-card emergency" style="margin-bottom: 0; background: #fee2e2 !important; padding: 20px; border-radius: 8px; border: 1px solid #ef4444 !important; display: flex; flex-direction: column;">
+            <span class="metric-label" style="font-size: 13px; color: #991b1b; font-weight: 600; margin-bottom: 4px;">Emergency alerts</span>
+            <strong class="metric-value" id="stat-alerts" style="font-size: 24px; font-weight: 700; color: #991b1b; margin-bottom: 4px;">0</strong>
+            <span class="metric-note" style="font-size: 12px; color: #b91c1c; font-weight: 500;">Require attention</span>
+          </div>
+
+        </section>
+
+        <!-- Emergency Alerts -->
+        <section class="card alert-panel" style="margin-bottom: 24px;">
           <div class="section-heading">
             <div>
-              <h2>Low-stock Medicines</h2>
-              <p class="helper-text">Medicines that need urgent restocking.</p>
+              <h2>Active Safety Alerts</h2>
+              <p class="helper-text">Monitor and respond to patient emergencies in real-time.</p>
             </div>
-            <span class="tag orange">Review needed</span>
+            <button type="button" id="sound-btn" class="orange small">
+              Enable alert sound
+            </button>
           </div>
-          <div id="low-stock">
-            <p class="muted">Loading medicine stock...</p>
-          </div>
-        </div>
 
-        <!-- Pending Prescriptions -->
-        <div class="card" style="margin-bottom: 0;">
+          <div id="alerts">
+            <p class="muted">Loading emergency alerts...</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: Ward Beds -->
+      <div id="view-beds" class="nurse-view" style="display: none;">
+        <section class="card" style="margin-bottom: 24px;">
           <div class="section-heading">
             <div>
-              <h2>Pending Prescriptions</h2>
-              <p class="helper-text">Review and dispense issued prescriptions.</p>
+              <h2>Ward Bed Map</h2>
+              <p class="helper-text">View bed availability and live patient information.</p>
+            </div>
+            <select id="ward-select" aria-label="Select ward" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff;">
+              <option value="">Loading wards...</option>
+            </select>
+          </div>
+
+          <div id="beds" class="beds">
+            <p class="muted">Loading bed information...</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: Patient Admissions -->
+      <div id="view-admissions" class="nurse-view" style="display: none;">
+        <section class="card" style="margin-bottom: 24px;">
+          <div class="section-heading">
+            <div>
+              <h2>Patient Admission</h2>
+              <p class="helper-text">Admit a patient to an available ward bed.</p>
             </div>
           </div>
-          <div id="rx-list">
-            <p class="muted">Loading prescriptions...</p>
+
+          <form id="admit-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="admit-patient">Select patient</label>
+                <select id="admit-patient" name="patient_id" required>
+                  <option value="">Loading patients...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="admit-bed">Select available bed</label>
+                <select id="admit-bed" name="bed_id" required>
+                  <option value="">Loading beds...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="admit-doctor">Assign doctor</label>
+                <select id="admit-doctor" name="doctor_id">
+                  <option value="">Select doctor</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="diagnosis">Diagnosis</label>
+                <input type="text" id="diagnosis" name="diagnosis" placeholder="Enter patient diagnosis">
+              </div>
+            </div>
+
+            <button type="submit" class="blue mt-4" style="margin-top: 16px;">
+              Admit Patient
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- TAB 4: Medications -->
+      <div id="view-medications" class="nurse-view" style="display: none;">
+        <section class="operations-grid" style="display: grid !important; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)) !important; gap: 24px !important; margin-bottom: 24px !important;">
+          <!-- Low Stock Medicines -->
+          <div class="card" style="margin-bottom: 0;">
+            <div class="section-heading">
+              <div>
+                <h2>Low-stock Medicines</h2>
+                <p class="helper-text">Medicines that need urgent restocking.</p>
+              </div>
+              <span class="tag orange">Review needed</span>
+            </div>
+            <div id="low-stock">
+              <p class="muted">Loading medicine stock...</p>
+            </div>
           </div>
-        </div>
-      </section>
+
+          <!-- Pending Prescriptions -->
+          <div class="card" style="margin-bottom: 0;">
+            <div class="section-heading">
+              <div>
+                <h2>Pending Prescriptions</h2>
+                <p class="helper-text">Review and dispense issued prescriptions.</p>
+              </div>
+            </div>
+            <div id="rx-list">
+              <p class="muted">Loading prescriptions...</p>
+            </div>
+          </div>
+        </section>
+      </div>
 
     </main>
   </div>
