@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Infrastructure | Smart Ward Management</title>
+  <link rel="stylesheet" href="css/style.css?v=clinical-admin-v3">
+</head>
+<body>
+
+  <div id="nav"></div>
+
+  <aside class="clinical-sidebar">
+    <p>Clinical Navigation</p>
+    <a href="admin.html">Operations summary</a>
+    <a href="admin-staff.html">Staff &amp; access</a>
+    <a href="admin-reports.html">Alert reports</a>
+    <a href="admin-infrastructure.html" class="active">Infrastructure</a>
+  </aside>
+
+  <main style="margin-left: 260px; padding: 32px; box-sizing: border-box;">
+
+    <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 24px; align-items: start;">
+
+      <!-- Building, Ward and Bed Setup -->
+      <section class="card" style="margin-bottom: 0;">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Infrastructure</p>
+            <h2 style="margin-bottom:0;">Building, ward &amp; bed setup</h2>
+          </div>
+        </div>
+
+        <form id="building-form" style="margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 20px;">
+          <label>New building name</label>
+          <input name="name" placeholder="e.g. Building A" required>
+          <p><button type="submit">Add building</button></p>
+        </form>
+
+        <form id="ward-form" style="margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 20px;">
+          <label>Building</label>
+          <select name="building_id" id="ward-building" required></select>
+          <label>Ward name</label>
+          <input name="name" placeholder="Ward name" required>
+          <label>Ward type</label>
+          <input name="ward_type" placeholder="general / isolation / ICU">
+          <p><button type="submit">Add ward</button></p>
+        </form>
+
+        <form id="bed-form">
+          <label>Ward (device key auto-generated)</label>
+          <select name="ward_id" id="bed-ward" required></select>
+          <label>Bed number</label>
+          <input name="bed_number" placeholder="e.g. A7" required>
+          <p><button type="submit">Add bed</button></p>
+        </form>
+      </section>
+
+      <!-- Wards & Beds Overview -->
+      <section class="card" style="margin-bottom: 0;">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Capacity overview</p>
+            <h2 style="margin-bottom:0;">Wards &amp; beds infrastructure</h2>
+          </div>
+        </div>
+        <p class="helper-text">Device keys and occupancy status (admin only).</p>
+        <div id="wards" style="margin-top: 16px; max-height: 650px; overflow-y: auto;">
+          <p class="muted">Loading wards...</p>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

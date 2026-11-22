@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patient Roster | Doctor Dashboard</title>
+  <link rel="stylesheet" href="css/style.css?v=clinical-admin-v3">
+</head>
+<body>
+  <div id="nav"></div>
+  <main>
+    <div class="grid">
+      <div class="card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Directory</p>
+            <h2>Patients</h2>
+          </div>
+        </div>
+        <input id="search" placeholder="Search by name or patient number">
+        <div id="patients" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Clinical record</p>
+            <h2>Patient details</h2>
+          </div>
+        </div>
+        <div id="detail"><p class="muted">Select a patient from the roster.</p></div>
+      </div>
+    </div>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/doctor.js"></script>
+</body>
+</html>
