@@ -1,3 +1,4 @@
+
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
 
 :root {
@@ -31,13 +32,14 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--text);
+  /* background: var(--surface); */
   font-family: Inter, Arial, sans-serif;
   line-height: 1.55;
-  background: linear-gradient(
+   background: linear-gradient(
     120deg,
-    #e3edf1 0%,
-    #d4ecec 50%,
-    #daeff0 100%
+    #83ccee 0%,
+    #8ee3e6 50%,
+    #F8FAFC 100%
   );
 }
 button, input, select, textarea { font: inherit; }
@@ -48,9 +50,7 @@ select:focus-visible, textarea:focus-visible {
   outline-offset: 2px;
 }
 
-/* ==========================================
-   TOP NAVIGATION
-   ========================================== */
+/* Top bar */
 #nav {
   position: sticky;
   top: 0;
@@ -60,18 +60,17 @@ select:focus-visible, textarea:focus-visible {
   gap: 18px;
   min-height: 72px;
   padding: 12px 28px;
-  background: rgba(255, 255, 255, 0.96);
-  color: #102a43;
-  border-bottom: 1px solid #e2eaf4;
-  box-shadow: 0 4px 18px rgba(30, 55, 90, 0.08);
-  backdrop-filter: blur(14px);
+  color: #eaf2ff;
+  background: var(--navy-deep);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 4px 18px rgba(8, 25, 45, .12);
 }
 #nav .grow { flex: 1; }
 #nav .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #102a43;
+  color: #fff;
   font: 800 17px "Plus Jakarta Sans", sans-serif;
   letter-spacing: -.035em;
   white-space: nowrap;
@@ -90,7 +89,7 @@ select:focus-visible, textarea:focus-visible {
 }
 #nav a {
   padding: 8px 10px;
-  color: #52677f;
+  color: #c7d5e8;
   border: 0;
   border-radius: 9px;
   text-decoration: none;
@@ -99,32 +98,23 @@ select:focus-visible, textarea:focus-visible {
   transition: background .18s ease, color .18s ease;
 }
 #nav a:hover, #nav a:focus-visible {
-  color: #2563eb;
-  background: #eff6ff;
+  color: #fff;
+  background: rgba(255,255,255,.1);
   border: 0;
 }
 #nav > span:not(.brand):not(.grow) {
-  color: #64748b;
+  color: #d5e1ef;
   font-size: 12px;
   font-weight: 600;
 }
 #nav button.grey {
-  background: #64748b !important;
-  color: #ffffff !important;
-  border: 1px solid #64748b !important;
-  box-shadow: none !important;
-  transform: none;
+  color: #eaf2ff;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.12);
 }
-#nav button.grey:hover {
-  background: #475569 !important;
-  color: #ffffff !important;
-  box-shadow: none !important;
-  transform: none;
-}
+#nav button.grey:hover { background: rgba(255,255,255,.2); }
 
-/* ==========================================
-   SIDEBAR
-   ========================================== */
+/* Sidebar is inserted by common.js */
 .clinical-sidebar {
   position: fixed;
   top: 72px;
@@ -134,9 +124,8 @@ select:focus-visible, textarea:focus-visible {
   width: 244px;
   overflow-y: auto;
   padding: 26px 16px;
-  background: #ffffff;
-  border-right: 1px solid #e6edf5;
-  box-shadow: 4px 0 20px rgba(30, 55, 90, 0.045);
+  background: var(--white);
+  border-right: 1px solid var(--surface-container);
 }
 .clinical-sidebar p {
   margin: 0 12px 14px;
@@ -158,7 +147,7 @@ select:focus-visible, textarea:focus-visible {
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
-  transition: background .2s ease, color .2s ease, transform .2s ease;
+  transition: .18s ease;
 }
 .clinical-sidebar a::before {
   content: "›";
@@ -173,16 +162,10 @@ select:focus-visible, textarea:focus-visible {
   line-height: 1;
 }
 .clinical-sidebar a:hover,
-.clinical-sidebar a:focus-visible {
-  color: var(--blue);
-  background: #f1f6ff;
-  border: 0;
-  transform: translateX(3px);
-}
+.clinical-sidebar a:focus-visible,
 .clinical-sidebar a.active {
-  color: #1d4ed8;
-  background: #eaf2ff;
-  font-weight: 700;
+  color: var(--blue);
+  background: #edf4ff;
   border: 0;
 }
 .clinical-sidebar a.active::before {
@@ -195,9 +178,7 @@ select:focus-visible, textarea:focus-visible {
   background: var(--red-tint);
 }
 
-/* ==========================================
-   MAIN CONTENT
-   ========================================== */
+/* Main content */
 main {
   width: min(100% - 48px, 1320px);
   margin: 0 auto;
@@ -209,28 +190,20 @@ body.has-clinical-sidebar main {
   margin-left: 244px;
   padding: 34px 34px 56px;
 }
-
-/* ==========================================
-   CARDS
-   ========================================== */
+main > .card:first-child h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .card {
   min-width: 0;
   margin: 0 0 22px;
   padding: 23px;
-  background: #ffffff;
-  border: 1px solid #e3eaf3;
-  border-radius: 16px;
-  box-shadow:
-    0 2px 5px rgba(25, 45, 75, 0.035),
-    0 8px 20px rgba(25, 45, 75, 0.065);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
-.card:hover {
-  transform: translateY(-3px);
-  border-color: #d4e1f5;
-  box-shadow:
-    0 5px 12px rgba(25, 45, 75, 0.06),
-    0 15px 32px rgba(25, 45, 75, 0.12);
+  background: var(--white);
+  border: 1px solid #e7edf5;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: box-shadow .2s ease, transform .2s ease;
 }
 .card h2 {
   margin: 0 0 17px;
@@ -254,10 +227,6 @@ body.has-clinical-sidebar main {
   align-items: start;
 }
 .grid > .card { height: 100%; }
-
-/* ==========================================
-   SUMMARY / STAT CARDS
-   ========================================== */
 #summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -268,19 +237,9 @@ body.has-clinical-sidebar main {
   margin: 0 !important;
   padding: 19px 16px !important;
   text-align: left !important;
-  background: linear-gradient(145deg, #ffffff 0%, #f9fbff 100%);
-  border: 1px solid #e1eaf5;
-  border-radius: 15px;
-  box-shadow:
-    0 3px 8px rgba(25, 45, 75, 0.045),
-    0 10px 24px rgba(25, 45, 75, 0.07) !important;
-  transition: all 0.25s ease;
-}
-#summary .card:hover {
-  transform: translateY(-5px);
-  box-shadow:
-    0 8px 16px rgba(25, 45, 75, 0.08),
-    0 18px 35px rgba(25, 45, 75, 0.13) !important;
+  border: 1px solid #e5edf7;
+  border-radius: 14px;
+  box-shadow: none;
 }
 #summary .card > div:first-child {
   color: var(--blue);
@@ -289,9 +248,7 @@ body.has-clinical-sidebar main {
 }
 #summary .muted { margin-top: 4px; font-size: 11px; font-weight: 600; }
 
-/* ==========================================
-   FORMS
-   ========================================== */
+/* Forms */
 label {
   display: block;
   margin: 13px 0 6px;
@@ -305,27 +262,25 @@ input, select, textarea {
   min-height: 43px;
   padding: 10px 12px;
   color: var(--text);
-  background: #fbfcff;
-  border: 1px solid #dce5f0;
+  background: #fbfdff;
+  border: 1px solid #d8e1ec;
   border-radius: 9px;
   font-size: 13px;
-  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
 textarea { min-height: 100px; resize: vertical; }
 input::placeholder, textarea::placeholder { color: #94a3b8; }
 input:hover, select:hover, textarea:hover { border-color: #9db2cc; }
 input:focus, select:focus, textarea:focus {
-  border-color: #60a5fa;
+  border-color: var(--blue);
   background: #fff;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.10);
+  box-shadow: 0 0 0 3px #dbeafe;
   outline: none;
 }
 input[type="checkbox"], input[type="radio"] { width: auto; min-height: auto; }
 form p { margin: 17px 0 0; }
 
-/* ==========================================
-   BUTTONS
-   ========================================== */
+/* Buttons */
 button {
   min-height: 40px;
   padding: 9px 16px;
@@ -336,17 +291,12 @@ button {
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 3px 7px rgba(37, 99, 235, 0.15);
-  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+  transition: background .16s ease, transform .16s ease, box-shadow .16s ease;
 }
-button:hover {
-  background: var(--blue-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
-}
+button:hover { background: var(--blue-hover); box-shadow: 0 4px 10px rgba(37,99,235,.16); }
 button:active { transform: translateY(1px); }
 button.green { background: var(--green); }
-button.green:hover { background: #166534; box-shadow: 0 5px 12px rgba(21, 128, 61, 0.2); }
+button.green:hover { background: #166534; }
 button.red { background: var(--red); }
 button.red:hover { background: #b91c1c; box-shadow: 0 5px 12px rgba(220, 38, 38, 0.2); }
 button.orange { background: var(--orange); }
@@ -355,9 +305,7 @@ button.grey { background: #64748b; }
 button.grey:hover { background: #475569; }
 button.small { min-height: 31px; padding: 6px 10px; border-radius: 7px; font-size: 11px; }
 
-/* ==========================================
-   TABLES
-   ========================================== */
+/* Tables */
 table {
   width: 100%;
   border-collapse: separate;
@@ -374,8 +322,8 @@ th, td {
   vertical-align: middle;
 }
 th {
-  color: #405570;
-  background: #f1f5fb;
+  color: #52677f;
+  background: #f5f8fc;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .055em;
@@ -385,23 +333,19 @@ th {
 th:first-child { border-radius: 8px 0 0 0; }
 th:last-child { border-radius: 0 8px 0 0; }
 td { color: #334b65; }
-tr { transition: background .18s ease; }
-tr:hover td { background: #f0f6ff; }
+tr:hover td { background: #f8fbff; }
 table tr:last-child td { border-bottom: 0; }
 
-/* ==========================================
-   STATUS TAGS
-   ========================================== */
+/* Status labels */
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 5px 10px;
+  padding: 4px 9px;
   color: #475569;
   background: #eef2f7;
-  border: 1px solid rgba(153, 213, 231, 0.12);
   border-radius: 999px;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: .025em;
   white-space: nowrap;
 }
@@ -418,7 +362,7 @@ table tr:last-child td { border-bottom: 0; }
   padding: 16px;
   border: 1px solid #fecaca;
   border-left: 5px solid var(--red);
-  border-radius: 13px;
+  border-radius: 12px;
   background: var(--red-tint);
   box-shadow: 0 4px 12px rgba(30, 45, 65, 0.055);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -435,12 +379,10 @@ table tr:last-child td { border-bottom: 0; }
 }
 .alert-card.flash { animation: alert-pulse 1.8s ease-in-out infinite; }
 @keyframes alert-pulse {
-  50% { box-shadow: 0 0 0 4px rgba(220, 38, 38, .10); }
+  50% { box-shadow: 0 0 0 4px rgba(220,38,38,.10); }
 }
 
-/* ==========================================
-   BED MAP
-   ========================================== */
+/* Ward bed tiles */
 .beds {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -461,9 +403,7 @@ table tr:last-child td { border-bottom: 0; }
 .bed.alert-active { background: var(--red); animation: alert-pulse 1.8s ease-in-out infinite; }
 .bed.alert-acknowledged { background: var(--orange); }
 
-/* ==========================================
-   PATIENT EMERGENCY BUTTON
-   ========================================== */
+/* Patient emergency action */
 .big-btn {
   width: 100%;
   min-height: 104px;
@@ -472,15 +412,13 @@ table tr:last-child td { border-bottom: 0; }
   background: #dc2626;
   border: 0;
   border-radius: 15px;
-  box-shadow: 0 8px 22px rgba(220, 38, 38, .18);
+  box-shadow: 0 8px 22px rgba(220,38,38,.18);
   font: 800 23px "Plus Jakarta Sans", sans-serif;
   letter-spacing: .045em;
 }
 .big-btn:hover { background: #b91c1c; }
 
-/* ==========================================
-   TOAST / FEEDBACK
-   ========================================== */
+/* Feedback and utility */
 #toast {
   position: fixed;
   bottom: 24px;
@@ -505,10 +443,6 @@ table tr:last-child td { border-bottom: 0; }
   border-radius: 999px;
   font-size: 11px;
 }
-
-/* ==========================================
-   UTILITY
-   ========================================== */
 .muted { color: var(--muted); font-size: 12px; }
 .login-box { max-width: 480px; margin: 56px auto; padding: 0 16px; }
 .login-box .card:first-child { border-top: 4px solid var(--blue); }
@@ -540,9 +474,6 @@ code {
 }
 .helper-text { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 
-/* ==========================================
-   RESPONSIVE
-   ========================================== */
 @media (max-width: 980px) {
   .clinical-sidebar { width: 210px; }
   body.has-clinical-sidebar main { margin-left: 210px; padding-right: 22px; padding-left: 22px; }
@@ -583,4 +514,435 @@ code {
   }
   .card, button, .alert-card, .clinical-sidebar a { transition: none; }
   .card:hover, button:hover, .alert-card:hover { transform: none; }
+}
+
+
+/* ==========================================
+   PROFESSIONAL CLINICAL DASHBOARD THEME
+   ========================================== */
+
+:root {
+  /* Refined shadows */
+  --shadow:
+    0 1px 3px rgba(15, 35, 65, 0.04),
+    0 4px 12px rgba(15, 35, 65, 0.045);
+
+  --shadow-hover:
+    0 4px 10px rgba(15, 35, 65, 0.05),
+    0 12px 28px rgba(15, 35, 65, 0.10),
+    0 24px 45px rgba(15, 35, 65, 0.045);
+
+  --radius: 14px;
+}
+
+/* Main background */
+body {
+  background: linear-gradient(
+    120deg,
+    #eaf2ff 0%,
+    #f0edfa 50%,
+    #f8fafc 100%
+  );
+  color: #172b4d;
+}
+
+/* ==========================================
+   TOP NAVIGATION
+   ========================================== */
+
+#nav {
+  background: rgba(255, 255, 255, 0.96);
+  color: #102a43;
+  border-bottom: 1px solid #e7edf5;
+  box-shadow: 0 3px 15px rgba(15, 35, 65, 0.055);
+  backdrop-filter: blur(14px);
+}
+
+#nav .brand {
+  color: #102a43;
+}
+
+#nav a {
+  color: #64748b;
+  transition: all 0.2s ease;
+}
+
+#nav a:hover,
+#nav a:focus-visible {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+#nav > span:not(.brand):not(.grow) {
+  color: #64748b;
+}
+
+/* ==========================================
+   SIDEBAR
+   ========================================== */
+
+.clinical-sidebar {
+  background: #ffffff;
+  border-right: 1px solid #e8edf5;
+  box-shadow: 3px 0 15px rgba(15, 35, 65, 0.025);
+}
+
+.clinical-sidebar a {
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.clinical-sidebar a:hover {
+  background: #f1f6ff;
+  transform: translateX(3px);
+}
+
+.clinical-sidebar a.active {
+  color: #1d4ed8;
+  background: #eaf2ff;
+  font-weight: 700;
+}
+
+/* ==========================================
+   MAIN CARDS
+   ========================================== */
+
+.card {
+  background: #ffffff;
+  border: 1px solid rgba(219, 228, 241, 0.85);
+  border-radius: 15px;
+
+  box-shadow: var(--shadow);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: #d4e1f5;
+  box-shadow: var(--shadow-hover);
+}
+
+.card h2 {
+  color: #102a43;
+}
+
+.card h3 {
+  color: #1e3a5f;
+}
+
+/* ==========================================
+   SUMMARY / STATISTIC CARDS
+   ========================================== */
+
+#summary .card {
+  background: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    #f9fbff 100%
+  );
+
+  border: 1px solid #e4ebf5;
+  border-radius: 15px;
+
+  box-shadow:
+    0 2px 5px rgba(15, 35, 65, 0.025),
+    0 6px 16px rgba(15, 35, 65, 0.045);
+
+  transition: all 0.25s ease;
+}
+
+#summary .card:hover {
+  transform: translateY(-4px);
+
+  box-shadow:
+    0 5px 12px rgba(15, 35, 65, 0.055),
+    0 14px 25px rgba(15, 35, 65, 0.085);
+}
+
+#summary .card > div:first-child {
+  color: #2563eb;
+}
+
+/* ==========================================
+   BUTTONS
+   ========================================== */
+
+button {
+  border-radius: 9px;
+
+  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.12);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.20);
+}
+
+button.green {
+  background: #15803d;
+}
+
+button.green:hover {
+  background: #166534;
+  box-shadow: 0 5px 12px rgba(21, 128, 61, 0.2);
+}
+
+button.red {
+  background: #dc2626;
+}
+
+button.red:hover {
+  box-shadow: 0 5px 12px rgba(220, 38, 38, 0.2);
+}
+
+button.orange {
+  background: #d97706;
+}
+
+/* ==========================================
+   ALERT CARDS
+   ========================================== */
+
+.alert-card {
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.045);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.alert-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(15, 35, 65, 0.08);
+}
+
+.alert-card.acknowledged {
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.055);
+}
+
+/* ==========================================
+   TABLES
+   ========================================== */
+
+table {
+  border-spacing: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+th {
+  background: #f1f5fb;
+  color: #475569;
+  padding: 15px 13px;
+}
+
+td {
+  padding: 14px 13px;
+}
+
+tr {
+  transition: background 0.18s ease;
+}
+
+tr:hover td {
+  background: #f3f7ff;
+}
+
+/* ==========================================
+   INPUTS AND FORMS
+   ========================================== */
+
+input,
+select,
+textarea {
+  border-radius: 9px;
+  background: #fbfcff;
+  border-color: #dce5f0;
+  transition: all 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.10);
+}
+
+/* ==========================================
+   STATUS TAGS
+   ========================================== */
+
+.tag {
+  border: 1px solid rgba(153, 213, 231, 0.12);
+  padding: 5px 10px;
+  font-weight: 700;
+}
+
+/* ==========================================
+   RESPONSIVE AND ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  button,
+  .alert-card,
+  .clinical-sidebar a {
+    transition: none;
+  }
+
+  .card:hover,
+  button:hover,
+  .alert-card:hover {
+    transform: none;
+  }
+}
+
+
+
+/* ==========================================
+   FINAL PROFESSIONAL UI ENHANCEMENTS
+   ========================================== */
+
+/* Keep your turquoise gradient */
+
+body {
+    background: linear-gradient(
+        120deg,
+        #e3edf1 0%,
+        #d4ecec 50%,
+        #daeff0 100%
+    ) !important;
+}
+
+/* Navbar */
+#nav {
+    background: rgba(255,255,255,0.96);
+    color: #102a43;
+    border-bottom: 1px solid #e2eaf4;
+    box-shadow: 0 4px 18px rgba(30,55,90,0.08);
+}
+
+#nav .brand {
+    color: #102a43;
+}
+
+#nav a {
+    color: #52677f;
+}
+
+/* Sidebar */
+.clinical-sidebar {
+    background: #ffffff;
+    box-shadow: 4px 0 20px rgba(30,55,90,0.045);
+    border-right: 1px solid #e6edf5;
+}
+
+/* Main cards */
+.card {
+    background: #ffffff;
+    border: 1px solid #e3eaf3;
+    border-radius: 16px;
+
+    box-shadow:
+        0 2px 5px rgba(25,45,75,0.035),
+        0 8px 20px rgba(25,45,75,0.065);
+
+    transition: all 0.25s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 5px 12px rgba(25,45,75,0.06),
+        0 15px 32px rgba(25,45,75,0.12);
+}
+
+/* Dashboard statistics */
+#summary .card {
+    background: linear-gradient(145deg,#ffffff,#f8fbff);
+    border: 1px solid #e1eaf5;
+
+    box-shadow:
+        0 3px 8px rgba(25,45,75,0.045),
+        0 10px 24px rgba(25,45,75,0.07) !important;
+
+    border-radius: 15px;
+    transition: all 0.25s ease;
+}
+
+#summary .card:hover {
+    transform: translateY(-5px);
+    box-shadow:
+        0 8px 16px rgba(25,45,75,0.08),
+        0 18px 35px rgba(25,45,75,0.13) !important;
+}
+
+/* Buttons */
+button {
+    border-radius: 9px;
+    box-shadow: 0 3px 7px rgba(37,99,235,0.15);
+    transition: all 0.2s ease;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(37,99,235,0.22);
+}
+
+/* Alerts */
+.alert-card {
+    box-shadow: 0 4px 12px rgba(30,45,65,0.055);
+    border-radius: 13px;
+    transition: all 0.2s ease;
+}
+
+.alert-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30,45,65,0.10);
+}
+
+/* Tables */
+th {
+    background: #f1f5fb;
+    color: #405570;
+}
+
+tr:hover td {
+    background: #f0f6ff;
+}
+
+/* Form fields */
+input, select, textarea {
+    border-radius: 9px;
+    border-color: #dce5f0;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.12);
+}
+
+/* Preserve logout button styling */
+#nav button.grey {
+    background: #64748b !important;
+    color: #ffffff !important;
+    border: 1px solid #64748b !important;
+    box-shadow: none !important;
+    transform: none;
+}
+
+#nav button.grey:hover {
+    background: #475569 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    transform: none;
 }
