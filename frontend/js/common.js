@@ -63,23 +63,61 @@ function requireRole(roles) {
 function renderNav(user) {
   const nav = document.getElementById("nav");
   if (!nav) return;
+
   let links = "";
   if (user.role !== "patient") links += '<a href="' + HOME[user.role] + '">Home</a>';
   if (user.role !== "patient") links += '<a href="inventory.html">Inventory</a>';
   nav.innerHTML = '<span class="brand">Ward Management</span>' + links +
     '<span class="grow"></span><span>' + esc(user.full_name) + " (" + esc(user.role) + ')</span>' +
     '<button class="small grey" onclick="logout()">Logout</button>';
-  const sidebarLinks = user.role === "patient"
-    ? '<a class="active" href="patient.html">Patient portal</a><a href="#appt-form">Appointments</a><a href="#prescriptions">Medications</a><a class="critical-link" href="#call-card">Request assistance</a>'
+
+  // Remove any hardcoded sidebar in HTML to prevent duplicate sidebars
+  document.querySelectorAll(".clinical-sidebar").forEach(el => el.remove());
+
+  const currentPage = window.location.pathname.split("/").pop() || HOME[user.role];
+
+  const navItems = user.role === "admin"
+    ? [
+        { href: "admin.html", label: "Operations summary" },
+        { href: "admin-staff.html", label: "Staff &amp; access" },
+        { href: "admin-reports.html", label: "Alert reports" },
+        { href: "admin-infrastructure.html", label: "Infrastructure" },
+        { href: "inventory.html", label: "Inventory &amp; pharmacy" }
+      ]
     : user.role === "doctor"
-      ? '<a class="active" href="doctor.html">Doctor dashboard</a><a href="#appointments">Appointments</a><a href="#patients">Patient roster</a><a href="#rx-form">Prescriptions</a><a href="inventory.html">Inventory &amp; pharmacy</a>'
-      : user.role === "admin"
-        ? '<a class="active" href="admin.html">Admin dashboard</a><a href="#summary">Operations summary</a><a href="#users">Staff &amp; access</a><a href="#alert-report">Alert reports</a><a href="inventory.html">Inventory &amp; pharmacy</a>'
-        : '<a class="active" href="nurse.html">Nurse station</a><a href="#alerts-title">Safety alerts</a><a href="#beds-title">Ward census</a><a href="inventory.html">Inventory &amp; pharmacy</a><a class="critical-link" href="#alerts-title">Emergency protocols</a>';
+      ? [
+          { href: "doctor.html", label: "Appointments" },
+          { href: "doctor-patient.html", label: "Patient roster" },
+          { href: "doctor-prescriptions.html", label: "Prescriptions" },
+          { href: "inventory.html", label: "Inventory &amp; pharmacy" }
+        ]
+      : user.role === "patient"
+        ? [
+            { href: "patient.html", label: "Patient portal" },
+            { href: "#appt-form", label: "Appointments" },
+            { href: "#prescriptions", label: "Medications" },
+            { href: "#call-card", label: "Request assistance", critical: true }
+          ]
+        : [
+            { href: "nurse.html", label: "Nurse station" },
+            { href: "#alerts-title", label: "Safety alerts" },
+            { href: "#beds-title", label: "Ward census" },
+            { href: "inventory.html", label: "Inventory &amp; pharmacy" },
+            { href: "#alerts-title", label: "Emergency protocols", critical: true }
+          ];
+
+  const sidebarLinks = navItems.map(item => {
+    const isActive = currentPage === item.href;
+    const classes = [isActive ? "active" : "", item.critical ? "critical-link" : ""].filter(Boolean).join(" ");
+    return `<a${classes ? ` class="${classes}"` : ""} href="${item.href}">${item.label}</a>`;
+  }).join("");
+
   const sidebar = document.createElement("aside");
   sidebar.className = "clinical-sidebar";
   sidebar.setAttribute("aria-label", "Clinical navigation");
   sidebar.innerHTML = '<p class="eyebrow">Clinical navigation</p>' + sidebarLinks;
+
+  document.body.classList.add("has-clinical-sidebar");
   document.body.prepend(sidebar);
 }
 

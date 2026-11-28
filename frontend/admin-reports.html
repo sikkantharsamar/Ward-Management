@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alert Reports | Smart Ward Management</title>
+  <link rel="stylesheet" href="css/style.css?v=clinical-admin-v3">
+</head>
+<body>
+
+  <div id="nav"></div>
+
+  <aside class="clinical-sidebar">
+    <p>Clinical Navigation</p>
+    <a href="admin.html">Operations summary</a>
+    <a href="admin-staff.html">Staff &amp; access</a>
+    <a href="admin-reports.html" class="active">Alert reports</a>
+    <a href="admin-infrastructure.html">Infrastructure</a>
+  </aside>
+
+  <main style="margin-left: 260px; padding: 32px; box-sizing: border-box;">
+
+    <!-- Alert Reports -->
+    <section class="card" style="margin-bottom: 24px;">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Incident analysis</p>
+          <h2 style="margin-bottom:0;">Alert report &amp; investigation</h2>
+        </div>
+        <button id="csv-btn" class="green small">Download CSV</button>
+      </div>
+      <p class="helper-text">Analyze emergency response times and export incident logs.</p>
+      <div style="margin: 14px 0;">
+        <span id="alert-stats" class="muted" style="font-weight: 600;"></span>
+      </div>
+      <div id="alert-report" style="max-height: 500px; overflow-y: auto;">
+        <p class="muted">Loading alert report...</p>
+      </div>
+    </section>
+
+    <!-- Audit Log -->
+    <section class="card" style="margin-bottom: 24px;">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Security</p>
+          <h2 style="margin-bottom:0;">System audit log</h2>
+        </div>
+      </div>
+      <p class="helper-text">Recent security and action tracking logs.</p>
+      <div id="audit" style="margin-top: 16px; max-height: 450px; overflow-y: auto;">
+        <p class="muted">Loading audit log...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
