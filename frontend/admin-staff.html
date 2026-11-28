@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff &amp; Access | Smart Ward Management</title>
+  <link rel="stylesheet" href="css/style.css?v=clinical-admin-v3">
+</head>
+<body>
+
+  <div id="nav"></div>
+
+  <aside class="clinical-sidebar">
+    <p>Clinical Navigation</p>
+    <a href="admin.html">Operations summary</a>
+    <a href="admin-staff.html" class="active">Staff &amp; access</a>
+    <a href="admin-reports.html">Alert reports</a>
+    <a href="admin-infrastructure.html">Infrastructure</a>
+  </aside>
+
+  <main style="margin-left: 260px; padding: 32px; box-sizing: border-box;">
+
+    <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 24px; align-items: start;">
+
+      <!-- Create User Card -->
+      <section class="card" style="margin-bottom: 0;">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Access control</p>
+            <h2 style="margin-bottom:0;">Create user</h2>
+          </div>
+        </div>
+        <form id="user-form">
+          <label>Full name</label>
+          <input name="full_name" placeholder="Dr. Jane Perera" required>
+          <label>Email</label>
+          <input name="email" type="email" placeholder="jane@ward.local" required>
+          <label>Password (min 8)</label>
+          <input name="password" type="password" minlength="8" required>
+          <label>Role</label>
+          <select name="role">
+            <option value="doctor">Doctor</option>
+            <option value="nurse">Nurse</option>
+            <option value="admin">Admin</option>
+            <option value="patient">Patient</option>
+          </select>
+          <label>Specialization (doctors)</label>
+          <input name="specialization" placeholder="e.g. Infectious Diseases">
+          <label>Ward (nurses)</label>
+          <select name="ward_id" id="user-ward"></select>
+          <p><button type="submit" class="green">Create user</button></p>
+        </form>
+      </section>
+
+      <!-- Users Management -->
+      <section class="card" style="margin-bottom: 0;">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Staff management</p>
+            <h2 style="margin-bottom:0;">System users directory</h2>
+          </div>
+        </div>
+        <p class="helper-text">Manage system access — enable or disable accounts.</p>
+        <div id="users" style="margin-top: 16px; max-height: 600px; overflow-y: auto;">
+          <p class="muted">Loading users...</p>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
