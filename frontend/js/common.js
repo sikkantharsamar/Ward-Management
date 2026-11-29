@@ -71,7 +71,12 @@ function renderNav(user) {
     '<span class="grow"></span><span>' + esc(user.full_name) + " (" + esc(user.role) + ')</span>' +
     '<button class="small grey" onclick="logout()">Logout</button>';
 
-  // Remove any hardcoded sidebar in HTML to prevent duplicate sidebars
+  // Nurse and patient pages keep their HTML sidebars and page-specific tab handlers.
+  if (user.role === "nurse" || user.role === "patient") {
+    return;
+  }
+
+  // Remove the existing admin HTML sidebar before generating the shared one.
   document.querySelectorAll(".clinical-sidebar").forEach(el => el.remove());
 
   const currentPage = window.location.pathname.split("/").pop() || HOME[user.role];
@@ -84,31 +89,16 @@ function renderNav(user) {
         { href: "admin-infrastructure.html", label: "Infrastructure" },
         { href: "inventory.html", label: "Inventory &amp; pharmacy" }
       ]
-    : user.role === "doctor"
-      ? [
-          { href: "doctor.html", label: "Appointments" },
-          { href: "doctor-patient.html", label: "Patient roster" },
-          { href: "doctor-prescriptions.html", label: "Prescriptions" },
-          { href: "inventory.html", label: "Inventory &amp; pharmacy" }
-        ]
-      : user.role === "patient"
-        ? [
-            { href: "patient.html", label: "Patient portal" },
-            { href: "#appt-form", label: "Appointments" },
-            { href: "#prescriptions", label: "Medications" },
-            { href: "#call-card", label: "Request assistance", critical: true }
-          ]
-        : [
-            { href: "nurse.html", label: "Nurse station" },
-            { href: "#alerts-title", label: "Safety alerts" },
-            { href: "#beds-title", label: "Ward census" },
-            { href: "inventory.html", label: "Inventory &amp; pharmacy" },
-            { href: "#alerts-title", label: "Emergency protocols", critical: true }
-          ];
+    : [
+        { href: "doctor.html", label: "Appointments" },
+        { href: "doctor-patient.html", label: "Patient roster" },
+        { href: "doctor-prescriptions.html", label: "Prescriptions" },
+        { href: "inventory.html", label: "Inventory &amp; pharmacy" }
+      ];
 
   const sidebarLinks = navItems.map(item => {
     const isActive = currentPage === item.href;
-    const classes = [isActive ? "active" : "", item.critical ? "critical-link" : ""].filter(Boolean).join(" ");
+    const classes = isActive ? "active" : "";
     return `<a${classes ? ` class="${classes}"` : ""} href="${item.href}">${item.label}</a>`;
   }).join("");
 
