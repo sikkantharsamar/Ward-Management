@@ -8,7 +8,7 @@ from .database import Base, SessionLocal, engine
 from .security import hash_password
 from .timeutil import utcnow
 
-DEMO_PASSWORD = "Password@123"
+DEMO_PASSWORD = "09062026"
 
 
 def run() -> None:
@@ -16,7 +16,17 @@ def run() -> None:
     db = SessionLocal()
     try:
         if db.scalars(select(models.User).where(models.User.email == "admin@ward.local")).first():
-            print("Demo data already exists. Delete ward.db to start fresh.")
+            demo_emails = (
+                "admin@ward.local",
+                "doctor@ward.local",
+                "nurse@ward.local",
+                "patient@ward.local",
+            )
+            demo_users = db.scalars(select(models.User).where(models.User.email.in_(demo_emails))).all()
+            for user in demo_users:
+                user.hashed_password = hash_password(DEMO_PASSWORD)
+            db.commit()
+            print("Demo data already exists. Demo account passwords updated.")
             return
 
         def make_user(email, name, role):

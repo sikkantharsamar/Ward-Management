@@ -120,9 +120,6 @@ uvicorn app.main:app --reload --host 0.0.0.0
 🌐 Website: http://127.0.0.1:8000
 📖 API docs: http://127.0.0.1:8000/docs
 
-**Demo logins** (password: `Password@123`)
-`admin@ward.local` · `doctor@ward.local` · `nurse@ward.local` · `patient@ward.local`
-
 ## Deploy to Vercel
 
 1. Import this repository into Vercel. Keep the **Root Directory** at the repository root.
