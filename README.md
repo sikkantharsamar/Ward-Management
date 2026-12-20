@@ -102,40 +102,10 @@ No shouting. No waiting. No missed calls. 🔔
 
 ---
 
-## 🚀 Getting Started
-
-You need **Python 3.10+** and **Git**.
-
-```bash
-git clone <repository-url>
-cd ward-management/backend
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env             # Windows: copy .env.example .env
-python -m app.seed               # creates demo data
-uvicorn app.main:app --reload --host 0.0.0.0
-```
-
-🌐 Website: http://127.0.0.1:8000
-📖 API docs: http://127.0.0.1:8000/docs
-
-**Demo logins** (password: `Password@123`)
-`admin@ward.local` · `doctor@ward.local` · `nurse@ward.local` · `patient@ward.local`
-
-**Try the emergency flow** 🚨
-Log in as the nurse, then in a second terminal run:
-
-```bash
-python device_simulator/simulate_button.py --key demo-key-bed-1
-```
-
-The alert shows up on the nurse station right away.
+🌐 Website: https://ward-management-backend.vercel.app/
 
 **Local PC log** 💾
 Every inventory, bed, admission, patient and alert change is also written to a file on the server PC,
 separate from the database: `backend/logs/ward_events-YYYY-MM-DD.jsonl` (one JSON line per event).
 Set `LOCAL_LOG_DIR` in `.env` to keep it somewhere else. Admins can read it at
 `GET /api/reports/local-log` and `GET /api/reports/local-log/{YYYY-MM-DD}?category=inventory|bed|patient|alert|user`.
-
----

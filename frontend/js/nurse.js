@@ -1,6 +1,11 @@
 const user = requireRole(["nurse", "admin", "doctor"]);
 
 let audioCtx = null;
+let alertSoundEnabled = false;
+let activeAlertIds = new Set();
+let alarmTimer = null;
+let alarmGeneration = 0;
+const alarmOscillators = new Set();
 let ws = null;
 let currentWard = null;
 
@@ -75,28 +80,91 @@ window.addEventListener("hashchange", () => {
 // ==========================================
 // 1. ALERT SOUND
 // ==========================================
-function beep() {
-  if (!audioCtx) return;
+async function beep(generation = null) {
+  if (!audioCtx || !alertSoundEnabled) return;
 
-  for (let i = 0; i < 3; i++) {
-    const osc = audioCtx.createOscillator();
+  await audioCtx.resume();
+  if (audioCtx.state !== "running") {
+    throw new Error("The browser could not enable alert audio. Click the sound button again.");
+  }
+  if (generation !== null && (generation !== alarmGeneration || activeAlertIds.size === 0)) return;
+
+  const now = audioCtx.currentTime;
+  [880, 660, 880, 660, 880, 660].forEach((frequency, index) => {
+    const start = now + index * 0.4;
+    const oscillator = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
 
-    osc.connect(gain);
+    oscillator.connect(gain);
     gain.connect(audioCtx.destination);
+    oscillator.type = "square";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.exponentialRampToValueAtTime(0.75, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+    oscillator.onended = () => alarmOscillators.delete(oscillator);
+    alarmOscillators.add(oscillator);
 
-    osc.frequency.value = 880;
-    gain.gain.value = 0.2;
+    oscillator.start(start);
+    oscillator.stop(start + 0.3);
+  });
+}
 
-    osc.start(audioCtx.currentTime + i * 0.4);
-    osc.stop(audioCtx.currentTime + i * 0.4 + 0.25);
+function stopAlarm() {
+  if (alarmTimer === null) return;
+
+  clearInterval(alarmTimer);
+  alarmTimer = null;
+  alarmGeneration++;
+  alarmOscillators.forEach(oscillator => oscillator.stop());
+  alarmOscillators.clear();
+}
+
+function handleAlarmError(error) {
+  stopAlarm();
+  alertSoundEnabled = false;
+  const button = document.getElementById("sound-btn");
+  button.textContent = "Enable alert sound";
+  button.setAttribute("aria-pressed", "false");
+  handleError(error);
+}
+
+function startAlarm() {
+  if (!alertSoundEnabled || activeAlertIds.size === 0 || alarmTimer !== null) return;
+
+  const generation = ++alarmGeneration;
+  const ring = () => beep(generation).catch(handleAlarmError);
+  ring();
+  alarmTimer = setInterval(ring, 3000);
+}
+
+function syncAlarm() {
+  if (alertSoundEnabled && activeAlertIds.size > 0) {
+    startAlarm();
+  } else {
+    stopAlarm();
   }
 }
 
-document.getElementById("sound-btn").addEventListener("click", () => {
-  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-  beep();
-  document.getElementById("sound-btn").style.display = "none";
+document.getElementById("sound-btn").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) throw new Error("This browser does not support alert audio.");
+
+    audioCtx = audioCtx || new AudioContext();
+    await audioCtx.resume();
+    alertSoundEnabled = true;
+    button.textContent = "Alert sound enabled";
+    button.setAttribute("aria-pressed", "true");
+    if (activeAlertIds.size > 0) {
+      startAlarm();
+    } else {
+      await beep();
+    }
+  } catch (error) {
+    handleAlarmError(error);
+  }
 });
 
 // ==========================================
@@ -123,10 +191,26 @@ function connectSocket() {
   };
 
   ws.onmessage = (msg) => {
-    const data = JSON.parse(msg.data);
+    let data;
+    try {
+      data = JSON.parse(msg.data);
+    } catch (error) {
+      handleError(error);
+      return;
+    }
 
-    if (data.event === "alert_created" || data.event === "alert_repeat") {
-      beep();
+    if (data.alert && data.alert.id !== undefined && data.alert.id !== null) {
+      const alertId = String(data.alert.id);
+      if (data.event === "alert_created" || data.event === "alert_repeat") {
+        if (data.alert.status === "active") activeAlertIds.add(alertId);
+      } else if (data.event === "alert_updated") {
+        if (data.alert.status === "active") {
+          activeAlertIds.add(alertId);
+        } else {
+          activeAlertIds.delete(alertId);
+        }
+      }
+      syncAlarm();
     }
 
     loadAlerts();
@@ -148,6 +232,9 @@ async function loadAlerts() {
     const box = document.getElementById("alerts");
     const alertCount = document.getElementById("stat-alerts");
     const alertPanel = box.closest(".alert-panel");
+    const activeAlerts = alerts.filter(alert => alert.status === "active");
+    activeAlertIds = new Set(activeAlerts.map(alert => String(alert.id)));
+    syncAlarm();
 
     if (alertCount) {
       alertCount.textContent = alerts.length;
@@ -216,6 +303,28 @@ async function loadAlerts() {
 
   } catch (e) {
     handleError(e);
+  }
+}
+
+async function ack(id) {
+  try {
+    await api("/alerts/" + id + "/acknowledge", "POST");
+    toast("Alert acknowledged");
+    await loadAlerts();
+    await loadBeds();
+  } catch (error) {
+    handleError(error);
+  }
+}
+
+async function resolveAlert(id) {
+  try {
+    await api("/alerts/" + id + "/resolve", "POST", {});
+    toast("Alert resolved");
+    await loadAlerts();
+    await loadBeds();
+  } catch (error) {
+    handleError(error);
   }
 }
 

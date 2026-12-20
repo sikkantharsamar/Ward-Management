@@ -9,12 +9,14 @@ os.environ["DATABASE_URL"] = "sqlite:///./test_ward.db"
 TEST_LOG_DIR = tempfile.mkdtemp(prefix="ward_test_logs_")
 os.environ["LOCAL_LOG_DIR"] = TEST_LOG_DIR
 
+from sqlalchemy import select  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app import models  # noqa: E402
 from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
-from app.security import hash_password  # noqa: E402
+from app.security import hash_password, verify_password  # noqa: E402
+from app.seed import run as seed_demo_data  # noqa: E402
 
 client = TestClient(app)
 
@@ -40,6 +42,38 @@ def login(email):
 
 def test_health():
     assert client.get("/api/health").json() == {"status": "ok"}
+
+
+def test_seed_updates_existing_demo_account_passwords():
+    demo_accounts = [
+        ("admin@ward.local", "admin"),
+        ("doctor@ward.local", "doctor"),
+        ("nurse@ward.local", "nurse"),
+        ("patient@ward.local", "patient"),
+    ]
+    db = SessionLocal()
+    for email, role in demo_accounts:
+        db.add(
+            models.User(
+                email=email,
+                full_name=role.title(),
+                hashed_password=hash_password("OldDemoPass123"),
+                role=role,
+            )
+        )
+    db.commit()
+    db.close()
+
+    seed_demo_data()
+
+    db = SessionLocal()
+    try:
+        for email, _ in demo_accounts:
+            user = db.scalars(select(models.User).where(models.User.email == email)).first()
+            assert verify_password("09062026", user.hashed_password)
+            assert not verify_password("OldDemoPass123", user.hashed_password)
+    finally:
+        db.close()
 
 
 def test_patient_register_and_login():
