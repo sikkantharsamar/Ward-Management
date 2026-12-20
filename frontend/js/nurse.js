@@ -1,6 +1,9 @@
 const user = requireRole(["nurse", "admin", "doctor"]);
 
 let audioCtx = null;
+let alertSoundEnabled = false;
+let knownActiveAlertIds = null;
+const soundedAlertIds = new Set();
 let ws = null;
 let currentWard = null;
 
@@ -76,27 +79,62 @@ window.addEventListener("hashchange", () => {
 // 1. ALERT SOUND
 // ==========================================
 function beep() {
-  if (!audioCtx) return;
+  if (!audioCtx || !alertSoundEnabled) return Promise.resolve();
 
-  for (let i = 0; i < 3; i++) {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+  return audioCtx.resume().then(() => {
+    if (audioCtx.state !== "running") {
+      throw new Error("The browser could not enable alert audio. Click the sound button again.");
+    }
 
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    [880, 660, 880].forEach((frequency, index) => {
+      const start = now + index * 0.4;
+      const oscillator = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
 
-    osc.frequency.value = 880;
-    gain.gain.value = 0.2;
+      oscillator.connect(gain);
+      gain.connect(audioCtx.destination);
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.2, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
 
-    osc.start(audioCtx.currentTime + i * 0.4);
-    osc.stop(audioCtx.currentTime + i * 0.4 + 0.25);
-  }
+      oscillator.start(start);
+      oscillator.stop(start + 0.26);
+    });
+  });
 }
 
-document.getElementById("sound-btn").addEventListener("click", () => {
-  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-  beep();
-  document.getElementById("sound-btn").style.display = "none";
+function playAlertSound(alertId) {
+  if (!alertSoundEnabled || !audioCtx) return;
+  const id = String(alertId);
+  if (soundedAlertIds.has(id)) return;
+
+  soundedAlertIds.add(id);
+  beep().catch(error => {
+    soundedAlertIds.delete(id);
+    handleError(error);
+  });
+}
+
+document.getElementById("sound-btn").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) throw new Error("This browser does not support alert audio.");
+
+    audioCtx = audioCtx || new AudioContext();
+    await audioCtx.resume();
+    alertSoundEnabled = true;
+    button.textContent = "Alert sound enabled";
+    button.setAttribute("aria-pressed", "true");
+    await beep();
+  } catch (error) {
+    alertSoundEnabled = false;
+    button.textContent = "Enable alert sound";
+    button.setAttribute("aria-pressed", "false");
+    handleError(error);
+  }
 });
 
 // ==========================================
@@ -123,10 +161,18 @@ function connectSocket() {
   };
 
   ws.onmessage = (msg) => {
-    const data = JSON.parse(msg.data);
+    let data;
+    try {
+      data = JSON.parse(msg.data);
+    } catch (error) {
+      handleError(error);
+      return;
+    }
 
-    if (data.event === "alert_created" || data.event === "alert_repeat") {
-      beep();
+    if (data.event === "alert_created" && data.alert) {
+      playAlertSound(data.alert.id);
+    } else if (data.event === "alert_repeat") {
+      beep().catch(handleError);
     }
 
     loadAlerts();
@@ -148,6 +194,21 @@ async function loadAlerts() {
     const box = document.getElementById("alerts");
     const alertCount = document.getElementById("stat-alerts");
     const alertPanel = box.closest(".alert-panel");
+    const activeAlerts = alerts.filter(alert => alert.status === "active");
+    const activeAlertIds = new Set(activeAlerts.map(alert => String(alert.id)));
+
+    if (knownActiveAlertIds !== null) {
+      activeAlerts.forEach(alert => {
+        if (!knownActiveAlertIds.has(String(alert.id))) {
+          playAlertSound(alert.id);
+        }
+      });
+    }
+    knownActiveAlertIds = activeAlertIds;
+
+    soundedAlertIds.forEach(id => {
+      if (!activeAlertIds.has(id)) soundedAlertIds.delete(id);
+    });
 
     if (alertCount) {
       alertCount.textContent = alerts.length;
@@ -216,6 +277,28 @@ async function loadAlerts() {
 
   } catch (e) {
     handleError(e);
+  }
+}
+
+async function ack(id) {
+  try {
+    await api("/alerts/" + id + "/acknowledge", "POST");
+    toast("Alert acknowledged");
+    await loadAlerts();
+    await loadBeds();
+  } catch (error) {
+    handleError(error);
+  }
+}
+
+async function resolveAlert(id) {
+  try {
+    await api("/alerts/" + id + "/resolve", "POST", {});
+    toast("Alert resolved");
+    await loadAlerts();
+    await loadBeds();
+  } catch (error) {
+    handleError(error);
   }
 }
 
