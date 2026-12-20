@@ -123,6 +123,15 @@ uvicorn app.main:app --reload --host 0.0.0.0
 **Demo logins** (password: `Password@123`)
 `admin@ward.local` · `doctor@ward.local` · `nurse@ward.local` · `patient@ward.local`
 
+## Deploy to Vercel
+
+1. Import this repository into Vercel. Keep the **Root Directory** at the repository root.
+2. Create a hosted PostgreSQL database and set `DATABASE_URL` in the Vercel project to its connection string.
+3. Set `SECRET_KEY` to a long, random value in Vercel's Environment Variables. Do not rely on the development fallback or upload `.env`.
+4. Deploy, then check `https://<your-deployment>/api/health`. The website is served at `/app/`.
+
+Vercel uses the FastAPI entrypoint in `pyproject.toml` and the root `requirements.txt` installs the backend dependencies. Do not run the demo seed command against a production database. The alert WebSocket manager keeps connections in process memory, so verify live alert delivery on Vercel and use shared pub/sub before scaling or relying on it for critical alerts.
+
 **Try the emergency flow** 🚨
 Log in as the nurse, then in a second terminal run:
 
