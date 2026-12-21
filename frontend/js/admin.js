@@ -1,4 +1,5 @@
 const user = requireRole(["admin"]);
+let infrastructureBeds = [];
 
 async function loadSummary() {
   const el = document.getElementById("summary");
@@ -48,16 +49,55 @@ async function loadWards() {
   if (!wardsEl) return;
   try {
     const wards = await api("/wards");
+    const wardBeds = await Promise.all(wards.map(async w => ({
+      ward: w,
+      beds: await api("/wards/" + w.id + "/beds")
+    })));
+    infrastructureBeds = wardBeds.flatMap(({ ward, beds }) => beds.map(b => ({
+      ...b,
+      location: ward.building_name + " - " + ward.name
+    })));
+    const buttonBed = document.getElementById("button-bed");
+    if (buttonBed) {
+      buttonBed.innerHTML = infrastructureBeds.map(b => option(b.id, b.location + " - Bed " + b.bed_number)).join("");
+      updateButtonKey();
+    }
+
     let html = "";
-    for (const w of wards) {
-      const beds = await api("/wards/" + w.id + "/beds");
+    for (const { ward: w, beds } of wardBeds) {
       html += `<h3>${esc(w.building_name)} - ${esc(w.name)} <span class="muted">(${w.occupied_count}/${w.bed_count} occupied)</span></h3>
-        <table><tr><th>Bed</th><th>Status</th><th>Device key</th></tr>` +
-        beds.map(b => `<tr><td>${esc(b.bed_number)}</td><td>${esc(b.status)}</td><td><code>${esc(b.device_key || "")}</code></td></tr>`).join("") +
+        <table><tr><th>Bed</th><th>Status</th><th>Bedside button key</th><th>Wearable button key</th></tr>` +
+        beds.map(b => `<tr><td>${esc(b.bed_number)}</td><td>${esc(b.status)}</td>
+          <td><code>${esc(b.device_key || "Not assigned")}</code></td>
+          <td><code>${esc(b.device_key || "Not assigned")}</code></td></tr>`).join("") +
         "</table>";
     }
     wardsEl.innerHTML = html || '<p class="muted">No wards yet.</p>';
   } catch (e) { handleError(e); }
+}
+
+function updateButtonKey() {
+  const bedSelect = document.getElementById("button-bed");
+  const keyInput = document.getElementById("button-device-key");
+  if (!bedSelect || !keyInput) return;
+  const bed = infrastructureBeds.find(item => item.id === Number(bedSelect.value));
+  keyInput.value = bed ? bed.device_key || "" : "";
+}
+
+const buttonBed = document.getElementById("button-bed");
+if (buttonBed) buttonBed.addEventListener("change", updateButtonKey);
+
+const buttonAssignmentForm = document.getElementById("button-assignment-form");
+if (buttonAssignmentForm) {
+  buttonAssignmentForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    const data = formData(e.target);
+    try {
+      await api("/beds/" + Number(data.bed_id) + "/device-key", "PATCH", { device_key: data.device_key });
+      toast("Shared key assigned to both bed buttons");
+      await loadWards();
+    } catch (err) { handleError(err); }
+  });
 }
 
 async function loadUsers() {

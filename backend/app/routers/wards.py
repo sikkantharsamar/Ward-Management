@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..deps import ADMIN, STAFF, require_roles
 from ..models import Admission, Alert, Bed, Building, Patient, User, Ward
-from ..schemas import BedIn, BedStatusIn, BuildingIn, WardIn
+from ..schemas import BedDeviceKeyIn, BedIn, BedStatusIn, BuildingIn, WardIn
 from ..utils import log_action, to_dict
 
 router = APIRouter(tags=["wards"])
@@ -92,6 +92,26 @@ def list_beds(ward_id: int, db: Session = Depends(get_db), user: User = Depends(
         item["alert_status"] = open_alert.status if open_alert else None
         result.append(item)
     return result
+
+
+@router.patch("/beds/{bed_id}/device-key")
+def set_bed_device_key(
+    bed_id: int,
+    data: BedDeviceKeyIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles(*ADMIN)),
+):
+    """Assign the shared key used by both the bedside and wearable buttons for a bed."""
+    bed = db.get(Bed, bed_id)
+    if bed is None:
+        raise HTTPException(status_code=404, detail="Bed not found")
+    key_owner = db.scalars(select(Bed).where(Bed.device_key == data.device_key, Bed.id != bed_id)).first()
+    if key_owner:
+        raise HTTPException(status_code=409, detail="This device key is already assigned to another bed")
+    bed.device_key = data.device_key
+    db.commit()
+    log_action(db, user.id, "set_bed_device_key", f"bed {bed_id}")
+    return to_dict(bed)
 
 
 @router.patch("/beds/{bed_id}/status")

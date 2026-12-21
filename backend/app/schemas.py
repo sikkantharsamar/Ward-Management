@@ -81,6 +81,10 @@ class BedIn(BaseModel):
     device_key: Optional[str] = None
 
 
+class BedDeviceKeyIn(BaseModel):
+    device_key: str = Field(min_length=1, max_length=100)
+
+
 class BedStatusIn(BaseModel):
     status: Literal["available", "occupied", "maintenance"]
 

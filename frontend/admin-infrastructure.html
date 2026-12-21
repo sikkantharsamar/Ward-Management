@@ -54,6 +54,16 @@
           <input name="bed_number" placeholder="e.g. A7" required>
           <p><button type="submit">Add bed</button></p>
         </form>
+
+        <form id="button-assignment-form" style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
+          <h3>Assign bed buttons</h3>
+          <p class="helper-text">Both the bedside and wearable buttons use the same key for the selected bed.</p>
+          <label>Bed</label>
+          <select name="bed_id" id="button-bed" required></select>
+          <label>Shared ESP device key</label>
+          <input name="device_key" id="button-device-key" maxlength="100" required>
+          <p><button type="submit">Save button assignment</button></p>
+        </form>
       </section>
 
       <!-- Wards & Beds Overview -->
@@ -64,7 +74,7 @@
             <h2 style="margin-bottom:0;">Wards &amp; beds infrastructure</h2>
           </div>
         </div>
-        <p class="helper-text">Device keys and occupancy status (admin only).</p>
+        <p class="helper-text">Each bed's bedside button and wearable share its device key. Firmware sends that key in the <code>X-Device-Key</code> header to <code>/api/alerts/device</code>, with source set to <code>bedside_button</code> or <code>wearable</code>.</p>
         <div id="wards" style="margin-top: 16px; max-height: 650px; overflow-y: auto;">
           <p class="muted">Loading wards...</p>
         </div>

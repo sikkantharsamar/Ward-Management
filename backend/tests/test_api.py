@@ -103,3 +103,41 @@ def test_device_alert_flow():
     assert len(client.get("/api/alerts", headers=nurse).json()) == 1
     assert client.post(f"/api/alerts/{alert_id}/acknowledge", headers=nurse).status_code == 200
     assert client.post(f"/api/alerts/{alert_id}/resolve", json={}, headers=nurse).status_code == 200
+
+
+def test_admin_can_assign_shared_button_key_to_bed():
+    make_staff("admin@x.com", "admin")
+    make_staff("nurse@x.com", "nurse")
+    admin = login("admin@x.com")
+    building = client.post("/api/buildings", json={"name": "B1"}, headers=admin).json()
+    ward = client.post("/api/wards", json={"building_id": building["id"], "name": "W1"}, headers=admin).json()
+    bed = client.post("/api/beds", json={"ward_id": ward["id"], "bed_number": "1", "device_key": "old-key"}, headers=admin).json()
+    other_bed = client.post(
+        "/api/beds",
+        json={"ward_id": ward["id"], "bed_number": "2", "device_key": "other-key"},
+        headers=admin,
+    ).json()
+
+    updated = client.patch(
+        f"/api/beds/{bed['id']}/device-key",
+        json={"device_key": "shared-key"},
+        headers=admin,
+    )
+    assert updated.status_code == 200
+    assert updated.json()["device_key"] == "shared-key"
+    assert client.patch(
+        f"/api/beds/{other_bed['id']}/device-key",
+        json={"device_key": "shared-key"},
+        headers=admin,
+    ).status_code == 409
+    assert client.get(f"/api/wards/{ward['id']}/beds", headers=admin).json()[0]["device_key"] == "shared-key"
+    assert client.post("/api/alerts/device", json={"source": "bedside_button"}, headers={"X-Device-Key": "shared-key"}).status_code == 200
+    assert client.post("/api/alerts/device", json={"source": "wearable"}, headers={"X-Device-Key": "shared-key"}).status_code == 200
+    assert client.post("/api/alerts/device", json={}, headers={"X-Device-Key": "old-key"}).status_code == 401
+
+    nurse = login("nurse@x.com")
+    assert client.patch(
+        f"/api/beds/{bed['id']}/device-key",
+        json={"device_key": "nurse-key"},
+        headers=nurse,
+    ).status_code == 403
